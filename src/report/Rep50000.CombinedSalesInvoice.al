@@ -494,9 +494,10 @@ report 50000 "HCP Combined Sales Invoice"
             TempPrintLine.Insert();
 
             if LayoutNo <> 6 then begin
+                AddItemDiscountRow(RowNo, InvLine."Line No.", InvLine);
                 AddTrackingRows(RowNo, InvLine);
                 AddItemCommentRows(RowNo, InvLine."Line No.");
-                AddItemDiscountRow(RowNo, InvLine."Line No.", InvLine);
+
             end;
         until InvLine.Next() = 0;
 
@@ -591,8 +592,8 @@ report 50000 "HCP Combined Sales Invoice"
         TempPrintLine."Row No." := RowNo;
         TempPrintLine."Row Type" := 4;
         TempPrintLine.Description :=
-            'Item discount % ' + Format(pInvLine."Line Discount %", 0, '<Precision,0:2><Standard Format,0>') +
-            '   -   ' + Format(pInvLine."Line Discount Amount", 0, '<Precision,2:2><Standard Format,0>');
+            'Item discount %   ' + Format(pInvLine."Line Discount %", 0, '<Precision,0:2><Standard Format,0>') +
+            '                 ( ' + Format(pInvLine."Line Discount Amount", 0, '<Precision,2:2><Standard Format,0>') + ')';
         TempPrintLine.Insert();
     end;
 

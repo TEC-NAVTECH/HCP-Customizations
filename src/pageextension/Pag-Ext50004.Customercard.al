@@ -16,5 +16,12 @@ pageextension 50004 "Customer card" extends "Customer Card"
                 ApplicationArea = All;
             }
         }
+        addafter(Name)
+        {
+            field(Name2; Rec."Name 2")
+            {
+                ApplicationArea = All;
+            }
+        }
     }
 }
