@@ -154,7 +154,7 @@ report 50010 "HCP Item Journal Memo"
                     {
                         Caption = 'Memo Type';
                         ApplicationArea = All;
-                        TableRelation = "Print Layout Selection".Code;
+                        TableRelation = "Print Layout Selection".Code where("Report ID" = const(50010));
                         ToolTip = 'Specifies which layouts are printed for each document, and in what order.';
 
                         trigger OnValidate()
@@ -375,37 +375,37 @@ report 50010 "HCP Item Journal Memo"
     begin
         Buf."Document Title" := 'WRITTEN OFF MEMO';
         case Buf."Layout No." of
-            1: // EGM - Exchange Goods Memo
+            7: // EGM - Exchange Goods Memo
                 Buf."Document Title" := 'EXCHANGE GOODS MEMO';
-            2: // WOS1 - Pharmaceutical Product
+            8: // WOS1 - Pharmaceutical Product
                 begin
                     Buf."Show Pharma Stamp" := true;
                     Buf."Show Chop Box" := true;
                     Buf."Stamp Number" := '1';
                 end;
-            3: // WOS2 - POISON + doctor / pharmacist block
+            9: // WOS2 - POISON + doctor / pharmacist block
                 begin
                     Buf."Show Poison Block" := true;
                     Buf."Show Chop Box" := true;
                     Buf."Stamp Number" := '2';
                 end;
-            4, 5: // WOS3, WOS4 - plain
+            10, 11: // WOS3, WOS4 - plain
                 ;
-            6: // WOE1 - recall box + Pharmaceutical Product
+            12: // WOE1 - recall box + Pharmaceutical Product
                 begin
                     Buf."Show Recall Box" := true;
                     Buf."Show Pharma Stamp" := true;
                     Buf."Show Chop Box" := true;
                     Buf."Stamp Number" := '1';
                 end;
-            7: // WOE2 - recall box + POISON + doctor / pharmacist block
+            13: // WOE2 - recall box + POISON + doctor / pharmacist block
                 begin
                     Buf."Show Recall Box" := true;
                     Buf."Show Poison Block" := true;
                     Buf."Show Chop Box" := true;
                     Buf."Stamp Number" := '2';
                 end;
-            8, 9: // WOE3, WOE4 - plain
+            14, 15: // WOE3, WOE4 - plain
                 ;
         end;
     end;

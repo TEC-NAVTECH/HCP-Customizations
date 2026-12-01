@@ -203,7 +203,7 @@ report 50000 "HCP Combined Sales Invoice"
                     {
                         Caption = 'Invoice Type';
                         ApplicationArea = All;
-                        TableRelation = "Print Layout Selection".Code;
+                        TableRelation = "Print Layout Selection".Code where("Report ID" = const(50000));
                         ToolTip = 'Specifies which layouts are printed for each invoice, and in what order.';
 
                         trigger OnValidate()
