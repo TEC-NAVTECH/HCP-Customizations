@@ -27,11 +27,16 @@ page 50001 "Print Layout Selection Card"
                     ApplicationArea = All;
                     ToolTip = 'Specifies which layouts print, in print order.';
                 }
+                field("Report ID"; Rec."Report ID")
+                {
+                    ToolTip = 'Specifies the value of the Report ID field.', Comment = '%';
+                    TableRelation = AllObj."Object ID" where("Object Type" = filter(Report));
+                }
             }
             part(Lines; "Print Layout Selection Subform")
             {
                 ApplicationArea = All;
-                SubPageLink = "Selection Code"=field("Code");
+                SubPageLink = "Selection Code" = field("Code");
                 UpdatePropagation = Both;
             }
         }
@@ -47,7 +52,7 @@ page 50001 "Print Layout Selection Card"
                 Image = Line;
                 ToolTip = 'Set up which layouts print for this Invoice Type, and in what order.';
                 RunObject = page "Print Layout Selection Lines";
-                RunPageLink = "Selection Code"=field("Code");
+                RunPageLink = "Selection Code" = field("Code");
             }
             action(InsertDefaults)
             {
