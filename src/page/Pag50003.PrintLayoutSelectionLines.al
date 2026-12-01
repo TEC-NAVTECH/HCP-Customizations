@@ -22,6 +22,7 @@ page 50003 "Print Layout Selection Lines"
                 {
                     ApplicationArea = All;
                     ToolTip = 'Specifies the name of the layout.';
+                    editable = true;
                 }
             }
         }

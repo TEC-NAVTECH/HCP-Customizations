@@ -31,7 +31,7 @@ table 50001 "Print Layout Selection Line"
         field(4; "Layout Name"; Text[50])
         {
             Caption = 'Layout Name';
-            Editable = false;
+            //Editable = false;
             DataClassification = CustomerContent;
         }
     }
