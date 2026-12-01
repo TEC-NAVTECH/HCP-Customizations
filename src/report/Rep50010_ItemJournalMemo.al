@@ -24,7 +24,7 @@ report 50010 "HCP Item Journal Memo"
             column(CompanyInfo_Picture; CompanyInfo.Picture)
             {
             }
-            column(Header_DocumentNo; Header."Document No.")
+            column(Header_DocumentNo; Header."External Document No.")
             {
             }
             column(Header_PostingDate; DocPostingDate)
@@ -200,6 +200,8 @@ report 50010 "HCP Item Journal Memo"
 
         trigger OnOpenPage()
         begin
+            GenerateIssueNo := true;
+            IssueNoSeriesCode := 'ITEM_ISSUE';
             IssueNoSeriesEnabled := GenerateIssueNo;
         end;
     }
