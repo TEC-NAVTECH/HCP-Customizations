@@ -467,6 +467,7 @@ report 50010 "HCP Item Journal Memo"
     var
         ReservEntry: Record "Reservation Entry";
         LotKeys: List of [Text];
+        SerialNos: List of [Text];
         LotQty: Dictionary of [Text, Decimal];
         LotExpiry: Dictionary of [Text, Date];
         LotSN: Text;
@@ -485,9 +486,10 @@ report 50010 "HCP Item Journal Memo"
 
         if ReservEntry.FindSet() then
             repeat
+                // Lot and serial no. are printed on separate lines.
+                if (ReservEntry."Serial No." <> '') and not SerialNos.Contains(ReservEntry."Serial No.") then
+                    SerialNos.Add(ReservEntry."Serial No.");
                 LotSN := ReservEntry."Lot No.";
-                if LotSN = '' then
-                    LotSN := ReservEntry."Serial No.";
                 if LotSN <> '' then begin
                     if not LotQty.ContainsKey(LotSN) then begin
                         LotKeys.Add(LotSN);
@@ -507,6 +509,29 @@ report 50010 "HCP Item Journal Memo"
             TempPrintLine.Description := CopyStr(BuildTrackingText(LotSN, LotExpiry.Get(LotSN), LotQty.Get(LotSN), LotKeys.Count() > 1), 1, MaxStrLen(TempPrintLine.Description));
             TempPrintLine.Insert();
         end;
+
+        // Row Type 3 = Serial no. line (printed in bold under the lot line)
+        if SerialNos.Count() > 0 then begin
+            RowNo += 1;
+            TempPrintLine.Init();
+            TempPrintLine."Row No." := RowNo;
+            TempPrintLine."Row Type" := 3;
+            TempPrintLine.Description := CopyStr('Serial no. : ' + JoinText(SerialNos, ', '), 1, MaxStrLen(TempPrintLine.Description));
+            TempPrintLine.Insert();
+        end;
+    end;
+
+    local procedure JoinText(Values: List of [Text]; Separator: Text): Text
+    var
+        Result: Text;
+        Value: Text;
+    begin
+        foreach Value in Values do begin
+            if Result <> '' then
+                Result += Separator;
+            Result += Value;
+        end;
+        exit(Result);
     end;
 
     local procedure BuildTrackingText(LotSN: Text; ExpirationDate: Date; Qty: Decimal; ShowQty: Boolean): Text

@@ -814,7 +814,7 @@
                                   <Value>=Fields!PrintLine_Description.Value</Value>
                                   <Style>
                                     <FontSize>9pt</FontSize>
-                                    <FontWeight>Normal</FontWeight>
+                                    <FontWeight>=IIF(Fields!PrintLine_RowType.Value = 3, "Bold", "Normal")</FontWeight>
                                   </Style>
                                 </TextRun>
                               </TextRuns>
