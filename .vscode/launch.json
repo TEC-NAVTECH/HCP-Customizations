@@ -14,8 +14,8 @@
             "enableSqlInformationDebugger": true,
             "tenant": "18040903-e629-452c-a1a4-8418d0a69c5f",
             "schemaUpdateMode": "Synchronize",
-            "startupObjectId": 7340
-            //"startupObjectId": 143
+            //"startupObjectId": 7340
+            "startupObjectId": 143
         }
     ]
 }

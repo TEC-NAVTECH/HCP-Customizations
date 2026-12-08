@@ -494,7 +494,7 @@ report 50010 "HCP Item Journal Memo"
                     if not LotQty.ContainsKey(LotSN) then begin
                         LotKeys.Add(LotSN);
                         LotQty.Add(LotSN, 0);
-                        LotExpiry.Add(LotSN, ReservEntry."Expiration Date");
+                        LotExpiry.Add(LotSN, GetLotExpirationDate(JnlLine, LotSN, ReservEntry."Expiration Date"));
                     end;
                     LotQty.Set(LotSN, LotQty.Get(LotSN) + Abs(ReservEntry."Quantity (Base)") / QtyPerUoM);
                 end;
@@ -564,5 +564,21 @@ report 50010 "HCP Item Journal Memo"
             Builder.Append(Lines.Get(i));
         end;
         exit(Builder.ToText());
+    end;
+    // Outbound item tracking lines (exchange / write-off) often have no expiration date on the reservation entry,
+    // so fall back to the expiration date recorded on the item ledger entries of the same lot.
+    local procedure GetLotExpirationDate(JnlLine: Record "Item Journal Line"; LotNo: Text; ReservExpiry: Date): Date
+    var
+        ItemLedgEntry: Record "Item Ledger Entry";
+    begin
+        if ReservExpiry <> 0D then
+            exit(ReservExpiry);
+        ItemLedgEntry.SetRange("Item No.", JnlLine."Item No.");
+        ItemLedgEntry.SetRange("Variant Code", JnlLine."Variant Code");
+        ItemLedgEntry.SetRange("Lot No.", CopyStr(LotNo, 1, MaxStrLen(ItemLedgEntry."Lot No.")));
+        ItemLedgEntry.SetFilter("Expiration Date", '<>%1', 0D);
+        if ItemLedgEntry.FindFirst() then
+            exit(ItemLedgEntry."Expiration Date");
+        exit(0D);
     end;
 }
