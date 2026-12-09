@@ -11,7 +11,7 @@ report 50002 "HCP Statement"
         dataitem(Customer; Customer)
         {
             DataItemTableView = sorting("No.");
-            RequestFilterFields = "No.";
+            RequestFilterFields = "No.", "Print Statements";
             PrintOnlyIfDetail = true;
 
             column(No_Customer; Customer."No.") { }

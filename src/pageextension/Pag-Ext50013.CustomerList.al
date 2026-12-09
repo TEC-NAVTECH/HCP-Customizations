@@ -14,7 +14,17 @@ pageextension 50013 "CustomerList" extends "Customer List"
                 ApplicationArea = Basic, Suite;
                 Caption = 'HCP Statement';
                 Image = "Report";
-                RunObject = Report "HCP Statement";
+
+                trigger OnAction()
+                var
+                    Customer: Record Customer;
+                    HCPStatementReport: Report "HCP Statement";
+                begin
+                    Customer.SetRange("Print Statements", true);
+                    Clear(HCPStatementReport);
+                    HCPStatementReport.SetTableView(Customer);
+                    HCPStatementReport.RunModal();
+                end;
             }
         }
     }
