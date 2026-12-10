@@ -1,0 +1,122 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <AutoRefresh>0</AutoRefresh>
+  <DataSources>
+    <DataSource Name="DataSource">
+      <ConnectionProperties>
+        <DataProvider>SQL</DataProvider>
+        <ConnectString />
+      </ConnectionProperties>
+      <rd:SecurityType>None</rd:SecurityType>
+    </DataSource>
+  </DataSources>
+  <ReportSections>
+    <ReportSection>
+      <Body>
+        <Height>2in</Height>
+        <Style />
+      </Body>
+      <Width>6.5in</Width>
+      <Page>
+        <Style />
+      </Page>
+    </ReportSection>
+  </ReportSections>
+  <Code>Public Function BlankZero(ByVal Value As Decimal)
+    if Value = 0 then
+        Return ""
+    end if
+    Return Value
+End Function
+
+Public Function BlankPos(ByVal Value As Decimal)
+    if Value &gt; 0 then
+        Return ""
+    end if
+    Return Value
+End Function
+
+Public Function BlankZeroAndPos(ByVal Value As Decimal)
+    if Value &gt;= 0 then
+        Return ""
+    end if
+    Return Value
+End Function
+
+Public Function BlankNeg(ByVal Value As Decimal)
+    if Value &lt; 0 then
+        Return ""
+    end if
+    Return Value
+End Function
+
+Public Function BlankNegAndZero(ByVal Value As Decimal)
+    if Value &lt;= 0 then
+        Return ""
+    end if
+    Return Value
+End Function
+</Code>
+  <Language>=User!Language</Language>
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <rd:ReportUnitType>Inch</rd:ReportUnitType>
+  <rd:ReportID>0eeb6585-38ae-40f1-885b-8d50088d51b4</rd:ReportID>
+  <DataSets>
+    <DataSet Name="DataSet_Result">
+      <Fields>
+        <Field Name="Header_DocNo">
+          <DataField>Header_DocNo</DataField>
+        </Field>
+        <Field Name="Header_CompanyName">
+          <DataField>Header_CompanyName</DataField>
+        </Field>
+        <Field Name="Header_LocationCode">
+          <DataField>Header_LocationCode</DataField>
+        </Field>
+        <Field Name="Header_CustomerName">
+          <DataField>Header_CustomerName</DataField>
+        </Field>
+        <Field Name="Header_DistrictName">
+          <DataField>Header_DistrictName</DataField>
+        </Field>
+        <Field Name="Header_SalespersonCode">
+          <DataField>Header_SalespersonCode</DataField>
+        </Field>
+        <Field Name="Header_PaymentTerms">
+          <DataField>Header_PaymentTerms</DataField>
+        </Field>
+        <Field Name="Header_SalesOrderNo">
+          <DataField>Header_SalesOrderNo</DataField>
+        </Field>
+        <Field Name="Header_Remarks">
+          <DataField>Header_Remarks</DataField>
+        </Field>
+        <Field Name="Line_ItemNo">
+          <DataField>Line_ItemNo</DataField>
+        </Field>
+        <Field Name="Line_Description">
+          <DataField>Line_Description</DataField>
+        </Field>
+        <Field Name="Line_LocationCode">
+          <DataField>Line_LocationCode</DataField>
+        </Field>
+        <Field Name="Line_LotNo">
+          <DataField>Line_LotNo</DataField>
+        </Field>
+        <Field Name="Line_Quantity">
+          <DataField>Line_Quantity</DataField>
+        </Field>
+        <Field Name="Line_QuantityFormat">
+          <DataField>Line_QuantityFormat</DataField>
+        </Field>
+        <Field Name="Line_UoMCode">
+          <DataField>Line_UoMCode</DataField>
+        </Field>
+      </Fields>
+      <Query>
+        <DataSourceName>DataSource</DataSourceName>
+        <CommandText />
+      </Query>
+    </DataSet>
+  </DataSets>
+</Report>

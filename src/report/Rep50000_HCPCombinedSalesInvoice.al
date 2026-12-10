@@ -185,7 +185,9 @@ report 50000 "HCP Combined Sales Invoice"
             begin
                 BuildDocumentTexts();
                 BuildLayoutInstances();
-                if RemarksRec.Get(Header.Remarks) then;
+                Clear(RemarksRec);
+                if Header.Remarks <> '' then
+                    if RemarksRec.Get(Header.Remarks) then;
             end;
         }
     }
@@ -433,10 +435,13 @@ report 50000 "HCP Combined Sales Invoice"
                     Buf."Stamp Caption" := 'ORIGINAL';
                     Buf."Stamp Number" := '(4)';
                 end;
-            5: // Warehouse - number only, otherwise identical to Original
+            5: // Warehouse - no ship date / terms / due date, no prices, no total, no footer wording (RDL: layout 5)
                 begin
                     Buf."Stamp Caption" := '';
                     Buf."Stamp Number" := '(5)';
+                    Buf."Show Pricing" := false;
+                    Buf."Show Total Box" := false;
+                    Buf."Show Total Value" := false;
                 end;
             6: // Order Form - different document altogether
                 begin
@@ -487,7 +492,6 @@ report 50000 "HCP Combined Sales Invoice"
             TempPrintLine.Description := CopyStr(DescriptionText, 1, MaxStrLen(TempPrintLine.Description));
             TempPrintLine."Unit Price" := InvLine."Unit Price";
             if LayoutNo <> 6 then
-                //TempPrintLine."UOM Text" := CopyStr(InvLine."Unit of Measure", 1, MaxStrLen(TempPrintLine."UOM Text"));
                 TempPrintLine."UOM Text" := CopyStr(InvLine."Unit of Measure", 1, 3);
             TempPrintLine.Quantity := InvLine.Quantity;
             TempPrintLine.Amount := InvLine.Amount;

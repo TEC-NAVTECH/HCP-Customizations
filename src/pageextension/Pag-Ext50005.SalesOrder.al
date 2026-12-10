@@ -22,6 +22,12 @@ pageextension 50005 "Sales Order" extends "Sales Order"
                 Editable = false;
                 ToolTip = 'Specifies whether the overdue tolerance approval, triggered automatically on Send Approval Request, has been approved.';
             }
+            field("Credit Limit Aprv Required"; Rec."Credit Limit Aprv Required")
+            {
+                ApplicationArea = All;
+                ToolTip = 'Specifies the value of the Credit Limit Approval Required field.', Comment = '%';
+            }
+
         }
         addafter(Status)
         {

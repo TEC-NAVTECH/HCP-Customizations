@@ -29,5 +29,13 @@ tableextension 50005 "Sales Header" extends "Sales Header"
             DataClassification = CustomerContent;
             tableRelation = Remarks.Code;
         }
+
+        field(50005; "Credit Limit Aprv Required"; Boolean)
+        {
+            Caption = 'Credit Limit Approval Required';
+            DataClassification = CustomerContent;
+            Editable = false;
+        }
+
     }
 }
