@@ -23,5 +23,14 @@ pageextension 50004 "Customer card" extends "Customer Card"
                 ApplicationArea = All;
             }
         }
+
+        addafter("Country/Region Code")
+        {
+            field("HCP Local/Overseas"; Rec."HCP Local/Overseas")
+            {
+                ApplicationArea = all;
+                Editable = false;
+            }
+        }
     }
 }
