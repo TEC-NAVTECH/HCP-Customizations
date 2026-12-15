@@ -20,6 +20,7 @@ tableextension 50004 Customer extends Customer
         }
         field(50001; "HCP Local/Overseas"; Option)
         {
+            Caption = 'Local/Overseas';
             OptionCaption = ' ,Local,Overseas';
             OptionMembers = " ",Local,Overseas;
         }
