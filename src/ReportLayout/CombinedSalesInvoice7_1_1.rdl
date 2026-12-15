@@ -284,6 +284,186 @@
                                 <PaddingBottom>1pt</PaddingBottom>
                               </Style>
                             </Textbox>
+                            <Textbox Name="H_SoldToName">
+                              <KeepTogether>true</KeepTogether>
+                              <Paragraphs>
+                                <Paragraph>
+                                  <TextRuns>
+                                    <TextRun>
+                                      <Value>=Fields!Header_SoldToName.Value &amp; IIF(Len(Fields!Header_SoldToChinese.Value) &gt; 0, "  ", "")</Value>
+                                      <Style>
+                                        <FontSize>4pt</FontSize>
+                                        <FontWeight>Normal</FontWeight>
+                                        <Color>White</Color>
+                                      </Style>
+                                    </TextRun>
+                                  </TextRuns>
+                                  <Style>
+                                    <TextAlign>Left</TextAlign>
+                                  </Style>
+                                </Paragraph>
+                              </Paragraphs>
+                              <Height>0.01in</Height>
+                              <Width>0.4in</Width>
+                              <ZIndex>90</ZIndex>
+                              <Style>
+                                <VerticalAlign>Top</VerticalAlign>
+                                <PaddingLeft>2pt</PaddingLeft>
+                                <PaddingRight>2pt</PaddingRight>
+                                <PaddingTop>1pt</PaddingTop>
+                                <PaddingBottom>1pt</PaddingBottom>
+                              </Style>
+                            </Textbox>
+                            <Textbox Name="H_SoldToChinese">
+                              <KeepTogether>true</KeepTogether>
+                              <Paragraphs>
+                                <Paragraph>
+                                  <TextRuns>
+                                    <TextRun>
+                                      <Value>=Fields!Header_SoldToChinese.Value</Value>
+                                      <Style>
+                                        <FontSize>4pt</FontSize>
+                                        <FontWeight>Normal</FontWeight>
+                                        <Color>White</Color>
+                                      </Style>
+                                    </TextRun>
+                                  </TextRuns>
+                                  <Style>
+                                    <TextAlign>Left</TextAlign>
+                                  </Style>
+                                </Paragraph>
+                              </Paragraphs>
+                              <Height>0.01in</Height>
+                              <Width>0.4in</Width>
+                              <ZIndex>91</ZIndex>
+                              <Style>
+                                <VerticalAlign>Top</VerticalAlign>
+                                <PaddingLeft>2pt</PaddingLeft>
+                                <PaddingRight>2pt</PaddingRight>
+                                <PaddingTop>1pt</PaddingTop>
+                                <PaddingBottom>1pt</PaddingBottom>
+                              </Style>
+                            </Textbox>
+                            <Textbox Name="H_SoldToRest">
+                              <KeepTogether>true</KeepTogether>
+                              <Paragraphs>
+                                <Paragraph>
+                                  <TextRuns>
+                                    <TextRun>
+                                      <Value>=IIF(Len(Fields!Header_SoldToRest.Value) &gt; 0, vbCrLf &amp; Fields!Header_SoldToRest.Value, "")</Value>
+                                      <Style>
+                                        <FontSize>4pt</FontSize>
+                                        <FontWeight>Normal</FontWeight>
+                                        <Color>White</Color>
+                                      </Style>
+                                    </TextRun>
+                                  </TextRuns>
+                                  <Style>
+                                    <TextAlign>Left</TextAlign>
+                                  </Style>
+                                </Paragraph>
+                              </Paragraphs>
+                              <Height>0.01in</Height>
+                              <Width>0.4in</Width>
+                              <ZIndex>92</ZIndex>
+                              <Style>
+                                <VerticalAlign>Top</VerticalAlign>
+                                <PaddingLeft>2pt</PaddingLeft>
+                                <PaddingRight>2pt</PaddingRight>
+                                <PaddingTop>1pt</PaddingTop>
+                                <PaddingBottom>1pt</PaddingBottom>
+                              </Style>
+                            </Textbox>
+                            <Textbox Name="H_ShipToName">
+                              <KeepTogether>true</KeepTogether>
+                              <Paragraphs>
+                                <Paragraph>
+                                  <TextRuns>
+                                    <TextRun>
+                                      <Value>=IIF(Fields!LayoutInstance_ShowOrderForm.Value, "", Fields!Header_ShipToName.Value &amp; IIF(Len(Fields!Header_ShipToChinese.Value) &gt; 0, "  ", ""))</Value>
+                                      <Style>
+                                        <FontSize>4pt</FontSize>
+                                        <FontWeight>Normal</FontWeight>
+                                        <Color>White</Color>
+                                      </Style>
+                                    </TextRun>
+                                  </TextRuns>
+                                  <Style>
+                                    <TextAlign>Left</TextAlign>
+                                  </Style>
+                                </Paragraph>
+                              </Paragraphs>
+                              <Height>0.01in</Height>
+                              <Width>0.4in</Width>
+                              <ZIndex>93</ZIndex>
+                              <Style>
+                                <VerticalAlign>Top</VerticalAlign>
+                                <PaddingLeft>2pt</PaddingLeft>
+                                <PaddingRight>2pt</PaddingRight>
+                                <PaddingTop>1pt</PaddingTop>
+                                <PaddingBottom>1pt</PaddingBottom>
+                              </Style>
+                            </Textbox>
+                            <Textbox Name="H_ShipToChinese">
+                              <KeepTogether>true</KeepTogether>
+                              <Paragraphs>
+                                <Paragraph>
+                                  <TextRuns>
+                                    <TextRun>
+                                      <Value>=IIF(Fields!LayoutInstance_ShowOrderForm.Value, "", Fields!Header_ShipToChinese.Value)</Value>
+                                      <Style>
+                                        <FontSize>4pt</FontSize>
+                                        <FontWeight>Normal</FontWeight>
+                                        <Color>White</Color>
+                                      </Style>
+                                    </TextRun>
+                                  </TextRuns>
+                                  <Style>
+                                    <TextAlign>Left</TextAlign>
+                                  </Style>
+                                </Paragraph>
+                              </Paragraphs>
+                              <Height>0.01in</Height>
+                              <Width>0.4in</Width>
+                              <ZIndex>94</ZIndex>
+                              <Style>
+                                <VerticalAlign>Top</VerticalAlign>
+                                <PaddingLeft>2pt</PaddingLeft>
+                                <PaddingRight>2pt</PaddingRight>
+                                <PaddingTop>1pt</PaddingTop>
+                                <PaddingBottom>1pt</PaddingBottom>
+                              </Style>
+                            </Textbox>
+                            <Textbox Name="H_ShipToRest">
+                              <KeepTogether>true</KeepTogether>
+                              <Paragraphs>
+                                <Paragraph>
+                                  <TextRuns>
+                                    <TextRun>
+                                      <Value>=IIF(Fields!LayoutInstance_ShowOrderForm.Value OR Len(Fields!Header_ShipToRest.Value) = 0, "", vbCrLf &amp; Fields!Header_ShipToRest.Value)</Value>
+                                      <Style>
+                                        <FontSize>4pt</FontSize>
+                                        <FontWeight>Normal</FontWeight>
+                                        <Color>White</Color>
+                                      </Style>
+                                    </TextRun>
+                                  </TextRuns>
+                                  <Style>
+                                    <TextAlign>Left</TextAlign>
+                                  </Style>
+                                </Paragraph>
+                              </Paragraphs>
+                              <Height>0.01in</Height>
+                              <Width>0.4in</Width>
+                              <ZIndex>95</ZIndex>
+                              <Style>
+                                <VerticalAlign>Top</VerticalAlign>
+                                <PaddingLeft>2pt</PaddingLeft>
+                                <PaddingRight>2pt</PaddingRight>
+                                <PaddingTop>1pt</PaddingTop>
+                                <PaddingBottom>1pt</PaddingBottom>
+                              </Style>
+                            </Textbox>
                             <Textbox Name="H_ShipTo">
                               <KeepTogether>true</KeepTogether>
                               <Paragraphs>
@@ -726,6 +906,36 @@
                               <Height>0.01in</Height>
                               <Width>0.4in</Width>
                               <ZIndex>22</ZIndex>
+                              <Style>
+                                <VerticalAlign>Top</VerticalAlign>
+                                <PaddingLeft>2pt</PaddingLeft>
+                                <PaddingRight>2pt</PaddingRight>
+                                <PaddingTop>1pt</PaddingTop>
+                                <PaddingBottom>1pt</PaddingBottom>
+                              </Style>
+                            </Textbox>
+                            <Textbox Name="H_StampMode">
+                              <KeepTogether>true</KeepTogether>
+                              <Paragraphs>
+                                <Paragraph>
+                                  <TextRuns>
+                                    <TextRun>
+                                      <Value>=IIF(Fields!LayoutInstance_ShowOrderForm.Value OR Fields!LayoutInstance_LayoutNo.Value = 5, "R", IIF(Fields!LayoutInstance_StampBoxed.Value, "B", "N"))</Value>
+                                      <Style>
+                                        <FontSize>4pt</FontSize>
+                                        <FontWeight>Normal</FontWeight>
+                                        <Color>White</Color>
+                                      </Style>
+                                    </TextRun>
+                                  </TextRuns>
+                                  <Style>
+                                    <TextAlign>Left</TextAlign>
+                                  </Style>
+                                </Paragraph>
+                              </Paragraphs>
+                              <Height>0.01in</Height>
+                              <Width>0.4in</Width>
+                              <ZIndex>96</ZIndex>
                               <Style>
                                 <VerticalAlign>Top</VerticalAlign>
                                 <PaddingLeft>2pt</PaddingLeft>
@@ -1339,7 +1549,7 @@
                                 <Paragraph>
                                   <TextRuns>
                                     <TextRun>
-                                      <Value>=IIF(Fields!LayoutInstance_ShowPricing.Value, IIF(Fields!PrintLine_RowType.Value = 1, Format(Fields!PrintLine_Amount.Value, "#,##0.00"), ""), IIF(Fields!PrintLine_RowType.Value = 1, Format(Fields!PrintLine_Quantity.Value, "#,##0"), ""))</Value>
+                                      <Value>=IIF(Fields!LayoutInstance_ShowPricing.Value, "", IIF(Fields!PrintLine_RowType.Value = 1, Format(Fields!PrintLine_Quantity.Value, "#,##0"), ""))</Value>
                                       <Style>
                                         <FontFamily>Arial</FontFamily>
                                         <FontSize>9pt</FontSize>
@@ -1353,11 +1563,40 @@
                                 </Paragraph>
                               </Paragraphs>
                               <Height>0.16in</Height>
-                              <Width>0.72111in</Width>
+                              <Width>0.6in</Width>
                               <Style>
                                 <VerticalAlign>Top</VerticalAlign>
                                 <PaddingLeft>2pt</PaddingLeft>
                                 <PaddingRight>2pt</PaddingRight>
+                                <PaddingTop>1pt</PaddingTop>
+                                <PaddingBottom>1pt</PaddingBottom>
+                              </Style>
+                            </Textbox>
+                            <Textbox Name="Tx_AmountP">
+                              <KeepTogether>true</KeepTogether>
+                              <Paragraphs>
+                                <Paragraph>
+                                  <TextRuns>
+                                    <TextRun>
+                                      <Value>=IIF(Fields!LayoutInstance_ShowPricing.Value AND Fields!PrintLine_RowType.Value = 1, Format(Fields!PrintLine_Amount.Value, "#,##0.00"), "")</Value>
+                                      <Style>
+                                        <FontFamily>Arial</FontFamily>
+                                        <FontSize>9pt</FontSize>
+                                        <FontWeight>Normal</FontWeight>
+                                      </Style>
+                                    </TextRun>
+                                  </TextRuns>
+                                  <Style>
+                                    <TextAlign>Right</TextAlign>
+                                  </Style>
+                                </Paragraph>
+                              </Paragraphs>
+                              <Height>0.16in</Height>
+                              <Width>1.1in</Width>
+                              <Style>
+                                <VerticalAlign>Top</VerticalAlign>
+                                <PaddingLeft>2pt</PaddingLeft>
+                                <PaddingRight>5pt</PaddingRight>
                                 <PaddingTop>1pt</PaddingTop>
                                 <PaddingBottom>1pt</PaddingBottom>
                               </Style>
@@ -1381,9 +1620,9 @@
                                   </Style>
                                 </Paragraph>
                               </Paragraphs>
-                              <Left>0.72111in</Left>
+                              <Left>0.6in</Left>
                               <Height>0.16in</Height>
-                              <Width>0.37889in</Width>
+                              <Width>0.5in</Width>
                               <ZIndex>1</ZIndex>
                               <Style>
                                 <VerticalAlign>Top</VerticalAlign>
@@ -1398,6 +1637,145 @@
                           <ZIndex>43</ZIndex>
                           <Style />
                         </Rectangle>
+                      </CellContents>
+                    </TablixCell>
+                  </TablixCells>
+                </TablixRow>
+                <TablixRow>
+                  <Height>0.16in</Height>
+                  <TablixCells>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Tx_NoteL1">
+                          <CanGrow>false</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value />
+                                  <Style>
+                                    <FontSize>9pt</FontSize>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Left</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border>
+                              <Style>None</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>1pt</PaddingRight>
+                            <PaddingTop>0pt</PaddingTop>
+                            <PaddingBottom>0pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Tx_NoteL2">
+                          <CanGrow>false</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value />
+                                  <Style>
+                                    <FontSize>9pt</FontSize>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Left</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border>
+                              <Style>None</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>1pt</PaddingRight>
+                            <PaddingTop>0pt</PaddingTop>
+                            <PaddingBottom>0pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Tx_NoteLine">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!PrintLine_Description.Value</Value>
+                                  <Style>
+                                    <FontFamily>Arial</FontFamily>
+                                    <FontSize>=IIF(Fields!PrintLine_RowType.Value = 2 OR Fields!PrintLine_RowType.Value = 5, "10pt", "9pt")</FontSize>
+                                    <FontWeight>Normal</FontWeight>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Left</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border>
+                              <Style>None</Style>
+                            </Border>
+                            <VerticalAlign>Top</VerticalAlign>
+                            <PaddingLeft>5pt</PaddingLeft>
+                            <PaddingRight>1pt</PaddingRight>
+                            <PaddingTop>3pt</PaddingTop>
+                            <PaddingBottom>1pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                        <ColSpan>3</ColSpan>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell />
+                    <TablixCell />
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Tx_NoteL6">
+                          <CanGrow>false</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value />
+                                  <Style>
+                                    <FontSize>9pt</FontSize>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Left</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border>
+                              <Style>None</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>1pt</PaddingRight>
+                            <PaddingTop>0pt</PaddingTop>
+                            <PaddingBottom>0pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
                       </CellContents>
                     </TablixCell>
                   </TablixCells>
@@ -1606,7 +1984,12 @@
                           <TablixMembers>
                             <TablixMember>
                               <Visibility>
-                                <Hidden>=Fields!PrintLine_RowType.Value = 4</Hidden>
+                                <Hidden>=Fields!PrintLine_RowType.Value &lt;&gt; 1</Hidden>
+                              </Visibility>
+                            </TablixMember>
+                            <TablixMember>
+                              <Visibility>
+                                <Hidden>=Fields!PrintLine_RowType.Value = 1 OR Fields!PrintLine_RowType.Value = 4</Hidden>
                               </Visibility>
                             </TablixMember>
                             <TablixMember>
@@ -2223,7 +2606,23 @@
                 <Paragraph>
                   <TextRuns>
                     <TextRun>
-                      <Value>=ReportItems!H_SoldTo.Value</Value>
+                      <Value>=ReportItems!H_SoldToName.Value</Value>
+                      <Style>
+                        <FontFamily>Arial</FontFamily>
+                        <FontSize>8pt</FontSize>
+                        <FontWeight>Normal</FontWeight>
+                      </Style>
+                    </TextRun>
+                    <TextRun>
+                      <Value>=ReportItems!H_SoldToChinese.Value</Value>
+                      <Style>
+                        <FontFamily>Arial</FontFamily>
+                        <FontSize>9pt</FontSize>
+                        <FontWeight>Normal</FontWeight>
+                      </Style>
+                    </TextRun>
+                    <TextRun>
+                      <Value>=ReportItems!H_SoldToRest.Value</Value>
                       <Style>
                         <FontFamily>Arial</FontFamily>
                         <FontSize>8pt</FontSize>
@@ -2291,7 +2690,23 @@
                 <Paragraph>
                   <TextRuns>
                     <TextRun>
-                      <Value>=ReportItems!H_ShipTo.Value</Value>
+                      <Value>=ReportItems!H_ShipToName.Value</Value>
+                      <Style>
+                        <FontFamily>Arial</FontFamily>
+                        <FontSize>8pt</FontSize>
+                        <FontWeight>Normal</FontWeight>
+                      </Style>
+                    </TextRun>
+                    <TextRun>
+                      <Value>=ReportItems!H_ShipToChinese.Value</Value>
+                      <Style>
+                        <FontFamily>Arial</FontFamily>
+                        <FontSize>9pt</FontSize>
+                        <FontWeight>Normal</FontWeight>
+                      </Style>
+                    </TextRun>
+                    <TextRun>
+                      <Value>=ReportItems!H_ShipToRest.Value</Value>
                       <Style>
                         <FontFamily>Arial</FontFamily>
                         <FontSize>8pt</FontSize>
@@ -3654,7 +4069,9 @@
                       <Style />
                     </TextRun>
                   </TextRuns>
-                  <Style />
+                  <Style>
+                    <TextAlign>Center</TextAlign>
+                  </Style>
                 </Paragraph>
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
@@ -4189,7 +4606,7 @@
                   <Height>0.26in</Height>
                   <Width>2.24583in</Width>
                   <Visibility>
-                    <Hidden>=ReportItems!H_StampBoxed.Value = "1"</Hidden>
+                    <Hidden>=ReportItems!H_StampMode.Value &lt;&gt; "N"</Hidden>
                   </Visibility>
                   <Style>
                     <Border>
@@ -4209,29 +4626,30 @@
                         <TextRun>
                           <Value>=ReportItems!H_StampCaption.Value</Value>
                           <Style>
-                            <FontFamily>Courier New</FontFamily>
-                            <FontSize>12pt</FontSize>
+                            <FontFamily>Arial</FontFamily>
+                            <FontSize>11pt</FontSize>
                             <FontWeight>Bold</FontWeight>
                           </Style>
                         </TextRun>
                       </TextRuns>
                       <Style>
-                        <TextAlign>Right</TextAlign>
+                        <TextAlign>Center</TextAlign>
                       </Style>
                     </Paragraph>
                   </Paragraphs>
                   <Top>0.01847in</Top>
                   <Left>0.73958in</Left>
-                  <Height>0.24in</Height>
-                  <Width>0.9in</Width>
+                  <Height>0.26in</Height>
+                  <Width>0.8in</Width>
                   <Visibility>
-                    <Hidden>=ReportItems!H_StampBoxed.Value &lt;&gt; "1"</Hidden>
+                    <Hidden>=ReportItems!H_StampMode.Value &lt;&gt; "B"</Hidden>
                   </Visibility>
                   <Style>
                     <Border>
                       <Style>Solid</Style>
+                      <Width>2pt</Width>
                     </Border>
-                    <VerticalAlign>Top</VerticalAlign>
+                    <VerticalAlign>Middle</VerticalAlign>
                     <PaddingLeft>1pt</PaddingLeft>
                     <PaddingRight>1pt</PaddingRight>
                     <PaddingTop>1pt</PaddingTop>
@@ -4261,7 +4679,7 @@
                   <Height>0.26in</Height>
                   <Width>0.70417in</Width>
                   <Visibility>
-                    <Hidden>=ReportItems!H_StampBoxed.Value = "1"</Hidden>
+                    <Hidden>=ReportItems!H_StampMode.Value &lt;&gt; "N"</Hidden>
                   </Visibility>
                   <ZIndex>1</ZIndex>
                   <Style>
@@ -4295,7 +4713,77 @@
                   <Height>0.26in</Height>
                   <Width>0.5in</Width>
                   <Visibility>
-                    <Hidden>=ReportItems!H_StampBoxed.Value &lt;&gt; "1"</Hidden>
+                    <Hidden>=ReportItems!H_StampMode.Value &lt;&gt; "B"</Hidden>
+                  </Visibility>
+                  <ZIndex>1</ZIndex>
+                  <Style>
+                    <VerticalAlign>Top</VerticalAlign>
+                    <PaddingLeft>2pt</PaddingLeft>
+                    <PaddingRight>2pt</PaddingRight>
+                    <PaddingTop>1pt</PaddingTop>
+                    <PaddingBottom>1pt</PaddingBottom>
+                  </Style>
+                </Textbox>
+                <Textbox Name="Tb_StampCaptionR">
+                  <Paragraphs>
+                    <Paragraph>
+                      <TextRuns>
+                        <TextRun>
+                          <Value>=ReportItems!H_StampCaption.Value</Value>
+                          <Style>
+                            <FontFamily>Courier New</FontFamily>
+                            <FontSize>12pt</FontSize>
+                            <FontWeight>Bold</FontWeight>
+                          </Style>
+                        </TextRun>
+                      </TextRuns>
+                      <Style>
+                        <TextAlign>Right</TextAlign>
+                      </Style>
+                    </Paragraph>
+                  </Paragraphs>
+                  <Top>0.01847in</Top>
+                  <Left>0in</Left>
+                  <Height>0.26in</Height>
+                  <Width>2.65in</Width>
+                  <Visibility>
+                    <Hidden>=ReportItems!H_StampMode.Value &lt;&gt; "R"</Hidden>
+                  </Visibility>
+                  <Style>
+                    <Border>
+                      <Style>=IIF(ReportItems!H_StampBoxed.Value = "1", "Solid", "None")</Style>
+                    </Border>
+                    <VerticalAlign>Top</VerticalAlign>
+                    <PaddingLeft>1pt</PaddingLeft>
+                    <PaddingRight>1pt</PaddingRight>
+                    <PaddingTop>1pt</PaddingTop>
+                    <PaddingBottom>1pt</PaddingBottom>
+                  </Style>
+                </Textbox>
+                <Textbox Name="Tb_StampNumberR">
+                  <Paragraphs>
+                    <Paragraph>
+                      <TextRuns>
+                        <TextRun>
+                          <Value>=ReportItems!H_StampNumber.Value</Value>
+                          <Style>
+                            <FontFamily>Courier New</FontFamily>
+                            <FontSize>12pt</FontSize>
+                            <FontWeight>Bold</FontWeight>
+                          </Style>
+                        </TextRun>
+                      </TextRuns>
+                      <Style>
+                        <TextAlign>Right</TextAlign>
+                      </Style>
+                    </Paragraph>
+                  </Paragraphs>
+                  <Top>0.02014in</Top>
+                  <Left>2.65in</Left>
+                  <Height>0.26in</Height>
+                  <Width>0.43958in</Width>
+                  <Visibility>
+                    <Hidden>=ReportItems!H_StampMode.Value &lt;&gt; "R"</Hidden>
                   </Visibility>
                   <ZIndex>1</ZIndex>
                   <Style>
@@ -4323,8 +4811,8 @@
         </PageFooter>
         <PageHeight>11.69in</PageHeight>
         <PageWidth>8.27in</PageWidth>
-        <LeftMargin>0.28in</LeftMargin>
-        <RightMargin>0.52in</RightMargin>
+        <LeftMargin>0.4in</LeftMargin>
+        <RightMargin>0.4in</RightMargin>
         <TopMargin>0.2in</TopMargin>
         <BottomMargin>0in</BottomMargin>
         <Style />
@@ -4360,6 +4848,24 @@
         </Field>
         <Field Name="Header_ShipToText">
           <DataField>Header_ShipToText</DataField>
+        </Field>
+        <Field Name="Header_SoldToName">
+          <DataField>Header_SoldToName</DataField>
+        </Field>
+        <Field Name="Header_SoldToChinese">
+          <DataField>Header_SoldToChinese</DataField>
+        </Field>
+        <Field Name="Header_SoldToRest">
+          <DataField>Header_SoldToRest</DataField>
+        </Field>
+        <Field Name="Header_ShipToName">
+          <DataField>Header_ShipToName</DataField>
+        </Field>
+        <Field Name="Header_ShipToChinese">
+          <DataField>Header_ShipToChinese</DataField>
+        </Field>
+        <Field Name="Header_ShipToRest">
+          <DataField>Header_ShipToRest</DataField>
         </Field>
         <Field Name="Header_PhoneNo">
           <DataField>Header_PhoneNo</DataField>

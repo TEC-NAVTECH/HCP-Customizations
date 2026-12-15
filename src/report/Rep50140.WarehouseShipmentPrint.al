@@ -98,7 +98,8 @@ report 50140 "Warehouse Shipment Print"
             WSPrintMgt.GetSalesOrderInfo(SourceWhseShptHdr."No.", OrderNos, FirstOrderNo, OrderDate);
             Header."Sales Order No." := CopyStr(OrderNos, 1, MaxStrLen(Header."Sales Order No."));
             if SalesHeader.Get(SalesHeader."Document Type"::Order, FirstOrderNo) then begin
-                SetCustomerInfo(SalesHeader."Sell-to Customer No.", SalesHeader."Sell-to Customer Name", SalesHeader."Sell-to Customer Name 2");
+                SetCustomerInfo(SalesHeader."Sell-to Customer No.", SalesHeader."Sell-to Customer Name",
+                  ChineseName(SalesHeader."Ship-to Chinese Name", SalesHeader."Sell-to Chinese Name"));
                 Header."Salesperson Code" := SalesHeader."Salesperson Code";
                 Header."Payment Terms Code" := SalesHeader."Payment Terms Code";
                 Header.Remarks := CopyStr(SalesHeader.GetWorkDescription(), 1, MaxStrLen(Header.Remarks));
@@ -168,6 +169,7 @@ report 50140 "Warehouse Shipment Print"
         OrderNos: Text;
         FirstOrderNo: Code[20];
         PostedSourceNo: Code[20];
+        ChineseNameTxt: Text;
     begin
         if not SourcePostedHdr.FindSet() then
             exit;
@@ -191,8 +193,12 @@ report 50140 "Warehouse Shipment Print"
                 until PostedLine.Next() = 0;
 
             Header."Sales Order No." := CopyStr(OrderNos, 1, MaxStrLen(Header."Sales Order No."));
+            // Chinese names are read from the sales order, so they only show while the order still exists
+            ChineseNameTxt := '';
+            if SalesHeader.Get(SalesHeader."Document Type"::Order, FirstOrderNo) then
+                ChineseNameTxt := ChineseName(SalesHeader."Ship-to Chinese Name", SalesHeader."Sell-to Chinese Name");
             if SalesShptHdr.Get(PostedSourceNo) then begin
-                SetCustomerInfo(SalesShptHdr."Sell-to Customer No.", SalesShptHdr."Sell-to Customer Name", SalesShptHdr."Sell-to Customer Name 2");
+                SetCustomerInfo(SalesShptHdr."Sell-to Customer No.", SalesShptHdr."Sell-to Customer Name", ChineseNameTxt);
                 Header."Salesperson Code" := SalesShptHdr."Salesperson Code";
                 Header."Payment Terms Code" := SalesShptHdr."Payment Terms Code";
             end;
@@ -253,17 +259,25 @@ report 50140 "Warehouse Shipment Print"
         Line.Reset();
     end;
 
-    local procedure SetCustomerInfo(CustNo: Code[20]; Name: Text; Name2: Text)
+    local procedure SetCustomerInfo(CustNo: Code[20]; Name: Text; ChineseNameTxt: Text)
     var
         Customer: Record Customer;
         Territory: Record Territory;
     begin
-        // Name 1 + Chinese name (Name 2)
-        Header."Customer Name" := CopyStr(DelChr(Name + ' ' + Name2, '<>', ' '), 1, MaxStrLen(Header."Customer Name"));
+        // Sell-to name + Chinese name
+        Header."Customer Name" := CopyStr(DelChr(Name + ' ' + ChineseNameTxt, '<>', ' '), 1, MaxStrLen(Header."Customer Name"));
         // ASSUMPTION: "District Name" = name of the customer's Territory Code. Change here if you use another field.
         if Customer.Get(CustNo) then
             if Territory.Get(Customer."Territory Code") then
                 Header."District Name" := Territory.Name;
+    end;
+
+    local procedure ChineseName(ShipToName2: Text; SellToName2: Text): Text
+    begin
+        // Ship-to Chinese name first, otherwise sold-to Chinese name.
+        if DelChr(ShipToName2, '<>', ' ') <> '' then
+            exit(ShipToName2);
+        exit(SellToName2);
     end;
 
     local procedure QtyPer(QtyPerUoM: Decimal): Decimal

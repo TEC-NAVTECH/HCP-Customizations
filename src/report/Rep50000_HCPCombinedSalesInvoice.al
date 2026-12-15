@@ -36,6 +36,24 @@ report 50000 "HCP Combined Sales Invoice"
             column(Header_ShipToText; ShipToText)
             {
             }
+            column(Header_SoldToName; SoldToName)
+            {
+            }
+            column(Header_SoldToChinese; SoldToChinese)
+            {
+            }
+            column(Header_SoldToRest; SoldToRest)
+            {
+            }
+            column(Header_ShipToName; ShipToName)
+            {
+            }
+            column(Header_ShipToChinese; ShipToChinese)
+            {
+            }
+            column(Header_ShipToRest; ShipToRest)
+            {
+            }
             column(Header_PhoneNo; PhoneNoText)
             {
             }
@@ -251,6 +269,12 @@ report 50000 "HCP Combined Sales Invoice"
         CompanyAddressText: Text;
         SoldToText: Text;
         ShipToText: Text;
+        SoldToName: Text;
+        SoldToChinese: Text;
+        SoldToRest: Text;
+        ShipToName: Text;
+        ShipToChinese: Text;
+        ShipToRest: Text;
         PhoneNoText: Text[30];
         OrderNoText: Text[35];
         PaymentTermsText: Text[100];
@@ -322,7 +346,12 @@ report 50000 "HCP Combined Sales Invoice"
     begin
         SoldToText := BuildSoldToText();
         ShipToText := BuildShipToText();
-        PhoneNoText := GetPhoneNo();
+        BuildAddressParts();
+        // The ship-to phone no. is already printed in the Ship To block, so do not print it a second time.
+        if Header."Ship-to Phone No." <> '' then
+            PhoneNoText := ''
+        else
+            PhoneNoText := GetPhoneNo();
         OrderNoText := Header."Order No.";
         Clear(PaymentTermsText);
         if PaymentTerms.Get(Header."Payment Terms Code") then
@@ -757,6 +786,29 @@ report 50000 "HCP Combined Sales Invoice"
         AddIfNotBlank(Lines, Header."Ship-to Contact");
         AddIfNotBlank(Lines, Header."Ship-to Phone No.");
         exit(JoinLines(Lines));
+    end;
+
+    // Name, Chinese name and the remaining lines are separate so the Chinese name can use its own font size.
+    local procedure BuildAddressParts()
+    var
+        Lines: List of [Text];
+    begin
+        SoldToName := Header."Sell-to Customer Name";
+        SoldToChinese := Header."Sell-to Chinese Name";
+        AddIfNotBlank(Lines, Header."Sell-to Customer Name 2");
+        AddIfNotBlank(Lines, Header."Sell-to Address");
+        AddIfNotBlank(Lines, Header."Sell-to Address 2");
+        SoldToRest := JoinLines(Lines);
+
+        Clear(Lines);
+        ShipToName := Header."Ship-to Name";
+        ShipToChinese := Header."Ship-to Chinese Name";
+        AddIfNotBlank(Lines, Header."Ship-to Name 2");
+        AddIfNotBlank(Lines, Header."Ship-to Address");
+        AddIfNotBlank(Lines, Header."Ship-to Address 2");
+        AddIfNotBlank(Lines, Header."Ship-to Contact");
+        AddIfNotBlank(Lines, Header."Ship-to Phone No.");
+        ShipToRest := JoinLines(Lines);
     end;
 
     local procedure NameWithChineseName(Name: Text; ChineseName: Text): Text

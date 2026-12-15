@@ -5,7 +5,7 @@ codeunit 50140 "WS Print Mgt"
         WSPrint: Report "Warehouse Shipment Print";
     begin
         WSPrint.SetWarehouseShipments(WhseShptHdr);
-        WSPrint.UseRequestPage(false);
+        //WSPrint.UseRequestPage(false);
         WSPrint.Run();
     end;
 
