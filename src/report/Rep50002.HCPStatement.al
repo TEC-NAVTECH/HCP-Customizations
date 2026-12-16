@@ -36,13 +36,14 @@ report 50002 "HCP Statement"
             column(CompanyAddr6; CompanyAddr[6]) { }
             column(CompanyAddr7; CompanyAddr[7]) { }
             column(CompanyAddr8; CompanyAddr[8]) { }
-            column(EndDate; Format(EndDate, 0, '<Day,2>/<Month,2>/<Year4>')) { }
+            column(EndDate; Format(AsOfDate, 0, '<Day,2>/<Month,2>/<Year4>')) { }
 
             dataitem(CustomerLedgerEntry; "Cust. Ledger Entry")
             {
                 DataItemLink = "Customer No." = field("No.");
                 DataItemLinkReference = Customer;
-                DataItemTableView = SORTING("Customer No.", "Posting Date", "Applies-to ID");
+                DataItemTableView = SORTING("Customer No.", Open, "Due Date") where(Open = const(true));
+                CalcFields = "HCP Local/Overseas";
 
                 column(DocumentDate; Format("Document Date", 0, '<Day,2>/<Month,2>/<Year4>')) { }
                 column(DocTypeCode; DocTypeCode) { }
@@ -87,6 +88,19 @@ report 50002 "HCP Statement"
                                 else
                                     OverDueAmt[1] += "Remaining Amount";
                 end;
+
+                trigger OnPreDataItem()
+                begin
+                    if AsOfDate <> 0D then
+                        SetRange("Posting Date", 0D, AsOfDate);
+
+                    case LocalOverseaOption of
+                        LocalOverseaOption::Local:
+                            SetRange("HCP Local/Overseas", "HCP Local/Overseas"::Local);
+                        LocalOverseaOption::Overseas:
+                            SetRange("HCP Local/Overseas", "HCP Local/Overseas"::Overseas);
+                    end;
+                End;
             }
 
 
@@ -117,32 +131,17 @@ report 50002 "HCP Statement"
                         ApplicationArea = All;
                         Caption = 'As of Date';
                     }
-                    field(StartDate; StartDate)
+
+                    field(AgingPeriodDay; AgingPeriodDay)
                     {
-                        ApplicationArea = All;
-                        Caption = 'Start Date';
-
-                        trigger OnValidate()
-                        begin
-                            if (StartDate > EndDate) and (EndDate <> 0D) then
-                                EndDate := CalcDate('<CM>', StartDate);
-
-                            if StartDate <> 0D then
-                                EndDate := CalcDate('<CM>', StartDate)
-                            else
-                                EndDate := 0D;
-                        end;
+                        ApplicationArea = all;
+                        Caption = 'Enter Aging Period (0,30,60,90,120)';
                     }
-                    field(EndDate; EndDate)
-                    {
-                        ApplicationArea = All;
-                        Caption = 'End Date';
 
-                        trigger OnValidate()
-                        begin
-                            if (EndDate < StartDate) and (StartDate <> 0D) then
-                                Error('End Date cannot be less than Start Date.');
-                        end;
+                    field(LocalOverseaOption; LocalOverseaOption)
+                    {
+                        ApplicationArea = all;
+                        Caption = 'Local/Overseas';
                     }
                 }
             }
@@ -191,11 +190,11 @@ report 50002 "HCP Statement"
         CompanyAddr: array[8] of Text;
         Statement: Report Statement;
         FormatAddr: Codeunit "Format Address";
-        StartDate: Date;
-        EndDate: Date;
         AsOfDate: Date;
         DocTypeCode: Code[1];
         SumRemainingAmount: Decimal;
         AgingDate: array[5] of Date;
         OverDueAmt: array[5] of Decimal;
+        AgingPeriodDay: Integer;
+        LocalOverseaOption: Option " ",Local,Overseas;
 }
