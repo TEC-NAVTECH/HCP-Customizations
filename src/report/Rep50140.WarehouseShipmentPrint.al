@@ -2,7 +2,7 @@ report 50140 "Warehouse Shipment Print"
 {
     Caption = 'Warehouse Shipment';
     UsageCategory = None;
-    UseRequestPage = false;
+    //UseRequestPage = false;
     DefaultRenderingLayout = RDLC;
 
     dataset

@@ -11,10 +11,10 @@ pageextension 50140 "WS Whse. Shipment List" extends "Warehouse Shipment List"
                 Editable = false;
                 ToolTip = 'Specifies the sales order(s) on this warehouse shipment.';
 
-                trigger OnDrillDown()
-                begin
-                    WSPrintMgt.OpenSalesOrders(SalesOrderNos, FirstOrderNo);
-                end;
+                // trigger OnDrillDown()
+                // begin
+                //     WSPrintMgt.OpenSalesOrders(SalesOrderNos, FirstOrderNo);
+                // end;
             }
             field(WSPrintPreview; PrintPreviewLbl)
             {

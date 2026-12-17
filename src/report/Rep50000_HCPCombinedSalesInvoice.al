@@ -244,6 +244,13 @@ report 50000 "HCP Combined Sales Invoice"
                         Editable = false;
                         ToolTip = 'Specifies the layouts that will be printed, in print order.';
                     }
+                    field(GovernmentTypeCtrl; GovernmentType)
+                    {
+                        Caption = 'Gov''t / Non-Gov''t';
+                        ApplicationArea = All;
+                        OptionCaption = 'Non-Gov''t,Gov''t';
+                        ToolTip = 'Specifies whether this is a government invoice. Item comments are printed only when Gov''t is selected.';
+                    }
                 }
             }
         }
@@ -266,6 +273,7 @@ report 50000 "HCP Combined Sales Invoice"
         PrintLayoutSelectionCode: Code[20];
         SelectionDescription: Text[100];
         SelectionOrdering: Text[50];
+        GovernmentType: Option NonGov,Gov;   // default: Non-Gov't
         CompanyAddressText: Text;
         SoldToText: Text;
         ShipToText: Text;
@@ -527,7 +535,9 @@ report 50000 "HCP Combined Sales Invoice"
             TempPrintLine.Insert();
 
             if LayoutNo <> 6 then begin
-                AddItemDiscountRow(RowNo, InvLine."Line No.", InvLine);
+                // No item discount line on layout 2 (Pharmaceutical Product) and layout 3 (Poison).
+                if (LayoutNo <> 2) and (LayoutNo <> 3) then
+                    AddItemDiscountRow(RowNo, InvLine."Line No.", InvLine);
                 AddTrackingRows(RowNo, InvLine);
                 AddItemCommentRows(RowNo, InvLine."Line No.");
                 AddItemCardCommentRows(RowNo, InvLine);
@@ -621,6 +631,9 @@ report 50000 "HCP Combined Sales Invoice"
     var
         ItemCommentLine: Record "Comment Line";
     begin
+        // Item comments are printed only for Gov't invoices.
+        if GovernmentType <> GovernmentType::Gov then
+            exit;
         if InvLine.Type <> InvLine.Type::Item then
             exit;
         if InvLine."No." = '' then
