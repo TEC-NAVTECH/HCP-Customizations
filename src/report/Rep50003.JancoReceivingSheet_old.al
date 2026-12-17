@@ -12,6 +12,8 @@
 //     ApplicationArea = All;
 //     ProcessingOnly = true;
 
+
+
 //     dataset
 //     {
 //         dataitem(PostedWhseShipmentHeader; "Posted Whse. Shipment Header")
@@ -25,10 +27,11 @@
 //                 ShipToCities: List of [Text];
 //                 WorkDescriptions: List of [Text];
 //                 Pcs: Integer;
+//                 DebugInfo: Text;
 //             begin
 //                 LineCounter += 1;
 
-//                 CollectRelatedDocuments(InvoiceNos, ShipToNames, ShipToCities, WorkDescriptions);
+//                 DebugInfo := CollectRelatedDocuments(InvoiceNos, ShipToNames, ShipToCities, WorkDescriptions);
 //                 Pcs := CountDistinctLabels(PostedWhseShipmentHeader.Label);
 
 //                 ExcelBuf.NewRow();
@@ -49,6 +52,9 @@
 //                     ExcelBuf.AddColumn('', false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);
 //                 // G 備註  (Work Description of the posted sales invoice(s))
 //                 ExcelBuf.AddColumn(JoinList(WorkDescriptions), false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);
+//                 // H debug (only when the option is ticked)
+//                 if ShowDebugInfo then
+//                     ExcelBuf.AddColumn(DebugInfo, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);
 //             end;
 //         }
 //     }
@@ -74,6 +80,8 @@
 //         ExcelBuf.AddColumn('地區', false, '', true, false, false, '', ExcelBuf."Cell Type"::Text);
 //         ExcelBuf.AddColumn('件數', false, '', true, false, false, '', ExcelBuf."Cell Type"::Text);
 //         ExcelBuf.AddColumn('備註', false, '', true, false, false, '', ExcelBuf."Cell Type"::Text);
+//         if ShowDebugInfo then
+//             ExcelBuf.AddColumn('Debug', false, '', true, false, false, '', ExcelBuf."Cell Type"::Text);
 //     end;
 
 //     trigger OnPostReport()
@@ -87,48 +95,109 @@
 //     var
 //         ExcelBuf: Record "Excel Buffer" temporary;
 //         LineCounter: Integer;
+//         ShowDebugInfo: Boolean;
 //         Separator: Label ' / ', Locked = true;
 
 //     // ------------------------------------------------------------------
 //     // Related documents of the current posted warehouse shipment
-//     // Posted Whse. Shipment Line -> Posted Sales Shipment No.
-//     //   -> Sales Invoice Line "Shipment No." -> Sales Invoice Header
+//     //   Posted Whse. Shipment Line "Posted Source No." -> Sales Shipment Header  (ship-to city)
+//     //   Sales shipment -> posted sales invoice(s), found in three ways:
+//     //     L1. Sales Invoice Line "Shipment No."  (invoices made with Get Shipment Lines)
+//     //     L2. Item Ledger Entry (Sales Shipment) -> Value Entry (Sales Invoice)
+//     //     L3. Fallback only if L1 and L2 found nothing for that shipment:
+//     //         Sales Invoice Header "Order No." = Sales Shipment Header "Order No."
+//     //         (can also pick up invoices of other partial shipments of the same order)
+//     // Returns a debug text for column H.
 //     // ------------------------------------------------------------------
-//     local procedure CollectRelatedDocuments(var InvoiceNos: List of [Text]; var ShipToNames: List of [Text]; var ShipToCities: List of [Text]; var WorkDescriptions: List of [Text])
+//     local procedure CollectRelatedDocuments(var InvoiceNos: List of [Text]; var ShipToNames: List of [Text]; var ShipToCities: List of [Text]; var WorkDescriptions: List of [Text]) DebugInfo: Text
 //     var
 //         PostedWhseShptLine: Record "Posted Whse. Shipment Line";
 //         SalesShptHeader: Record "Sales Shipment Header";
 //         SalesInvLine: Record "Sales Invoice Line";
 //         SalesInvHeader: Record "Sales Invoice Header";
+//         ItemLedgEntry: Record "Item Ledger Entry";
+//         ValueEntry: Record "Value Entry";
 //         ShipmentNos: List of [Code[20]];
 //         ShipmentNo: Code[20];
+//         L1List: List of [Text];
+//         L2List: List of [Text];
+//         L3List: List of [Text];
 //     begin
+//         // Take every posted source no. of the lines that exists as a Sales Shipment Header
 //         PostedWhseShptLine.SetRange("No.", PostedWhseShipmentHeader."No.");
-//         PostedWhseShptLine.SetRange("Source Type", Database::"Sales Line");
-//         PostedWhseShptLine.SetRange("Posted Source Document", PostedWhseShptLine."Posted Source Document"::"Posted Shipment");
 //         if PostedWhseShptLine.FindSet() then
 //             repeat
-//                 if not ShipmentNos.Contains(PostedWhseShptLine."Posted Source No.") then
-//                     ShipmentNos.Add(PostedWhseShptLine."Posted Source No.");
+//                 if (PostedWhseShptLine."Posted Source No." <> '') and
+//                    not ShipmentNos.Contains(PostedWhseShptLine."Posted Source No.")
+//                 then
+//                     if SalesShptHeader.Get(PostedWhseShptLine."Posted Source No.") then
+//                         ShipmentNos.Add(PostedWhseShptLine."Posted Source No.");
 //             until PostedWhseShptLine.Next() = 0;
 
-//         foreach ShipmentNo in ShipmentNos do begin
-//             if SalesShptHeader.Get(ShipmentNo) then
-//                 AddDistinct(ShipToCities, SalesShptHeader."Ship-to City");
+//         if ShipmentNos.Count() = 0 then begin
+//             DebugInfo := 'No sales shipment found from the posted whse. shipment lines (Posted Source No.)';
+//             exit;
+//         end;
 
+//         foreach ShipmentNo in ShipmentNos do begin
+//             Clear(L1List);
+//             Clear(L2List);
+//             Clear(L3List);
+
+//             SalesShptHeader.Get(ShipmentNo);
+//             AddDistinct(ShipToCities, SalesShptHeader."Ship-to City");
+
+//             // L1
 //             SalesInvLine.Reset();
 //             SalesInvLine.SetRange("Shipment No.", ShipmentNo);
 //             if SalesInvLine.FindSet() then
 //                 repeat
-//                     if not InvoiceNos.Contains(SalesInvLine."Document No.") then begin
-//                         InvoiceNos.Add(SalesInvLine."Document No.");
-//                         if SalesInvHeader.Get(SalesInvLine."Document No.") then begin
-//                             AddDistinct(ShipToNames, CleanText(SalesInvHeader."Ship-to Name"));
-//                             AddDistinct(WorkDescriptions, CleanText(SalesInvHeader.GetWorkDescription()));
-//                         end;
-//                     end;
+//                     AddInvoice(InvoiceNos, ShipToNames, WorkDescriptions, L1List, SalesInvLine."Document No.");
 //                 until SalesInvLine.Next() = 0;
+
+//             // L2
+//             ItemLedgEntry.Reset();
+//             ItemLedgEntry.SetRange("Document Type", ItemLedgEntry."Document Type"::"Sales Shipment");
+//             ItemLedgEntry.SetRange("Document No.", ShipmentNo);
+//             if ItemLedgEntry.FindSet() then
+//                 repeat
+//                     ValueEntry.Reset();
+//                     ValueEntry.SetRange("Item Ledger Entry No.", ItemLedgEntry."Entry No.");
+//                     ValueEntry.SetRange("Document Type", ValueEntry."Document Type"::"Sales Invoice");
+//                     if ValueEntry.FindSet() then
+//                         repeat
+//                             AddInvoice(InvoiceNos, ShipToNames, WorkDescriptions, L2List, ValueEntry."Document No.");
+//                         until ValueEntry.Next() = 0;
+//                 until ItemLedgEntry.Next() = 0;
+
+//             // L3 (fallback)
+//             if (L1List.Count() = 0) and (L2List.Count() = 0) and (SalesShptHeader."Order No." <> '') then begin
+//                 SalesInvHeader.Reset();
+//                 SalesInvHeader.SetRange("Order No.", SalesShptHeader."Order No.");
+//                 if SalesInvHeader.FindSet() then
+//                     repeat
+//                         AddInvoice(InvoiceNos, ShipToNames, WorkDescriptions, L3List, SalesInvHeader."No.");
+//                     until SalesInvHeader.Next() = 0;
+//             end;
+
+//             DebugInfo += StrSubstNo('%1 [L1=%2 L2=%3 L3=%4]  ', ShipmentNo, L1List.Count(), L2List.Count(), L3List.Count());
 //         end;
+//     end;
+
+//     local procedure AddInvoice(var InvoiceNos: List of [Text]; var ShipToNames: List of [Text]; var WorkDescriptions: List of [Text]; var LinkList: List of [Text]; InvoiceNo: Code[20])
+//     var
+//         SalesInvHeader: Record "Sales Invoice Header";
+//     begin
+//         if not SalesInvHeader.Get(InvoiceNo) then
+//             exit;
+
+//         AddDistinct(LinkList, InvoiceNo);
+//         if InvoiceNos.Contains(InvoiceNo) then
+//             exit;
+
+//         InvoiceNos.Add(InvoiceNo);
+//         AddDistinct(ShipToNames, CleanText(SalesInvHeader."Ship-to Name"));
+//         AddDistinct(WorkDescriptions, CleanText(SalesInvHeader.GetWorkDescription()));
 //     end;
 
 //     // ------------------------------------------------------------------
@@ -231,6 +300,7 @@
 //         Chr10 := 10;
 //         Chr9 := 9;
 //         Whitespace := Format(Chr13) + Format(Chr10) + Format(Chr9);
+//         //Whitespace := Format(Chr(13)) + Format(Chr(10)) + Format(Chr(9));
 //         exit(DelChr(ConvertStr(Value, Whitespace, '   '), '<>', ' '));
 //     end;
 

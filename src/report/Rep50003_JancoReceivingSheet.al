@@ -1,8 +1,12 @@
 // Janco Receiving Sheet (駿高收貨單)
-// One line per POSTED warehouse shipment, exported to Excel in the layout of the sample sheet.
+// Exported to Excel in the layout of the sample sheet. Two sources:
+//   1. POSTED warehouse shipments: one line per posted warehouse shipment.
+//   2. UNPOSTED item journals (option on the request page): one line per item journal document.
 //
 // ASSUMPTIONS - please check against your extension before compiling:
-//   1. "Posted Whse. Shipment Header" has the custom field  Label  (confirmed to exist).
+//   1. "Posted Whse. Shipment Header" has the custom fields  Label  and  Quantity  (Text[100]),
+//      copied from the Warehouse Shipment Header when posting. Label is confirmed to exist.
+//      Item Journal Line has Label, "Quantity Text", Customer, Region, Remarks (table extension 50002).
 //   2. Object ID 50003 is free in your app.
 //   3. Excel Buffer (table 370) is available (Base Application).
 report 50003 "Janco Receiving Sheet"
@@ -12,13 +16,17 @@ report 50003 "Janco Receiving Sheet"
     ApplicationArea = All;
     ProcessingOnly = true;
 
-
-
     dataset
     {
         dataitem(PostedWhseShipmentHeader; "Posted Whse. Shipment Header")
         {
             RequestFilterFields = "Posting Date", "Location Code", "No.";
+
+            trigger OnPreDataItem()
+            begin
+                if not IncludePostedShipments then
+                    CurrReport.Break();
+            end;
 
             trigger OnAfterGetRecord()
             var
@@ -26,38 +34,108 @@ report 50003 "Janco Receiving Sheet"
                 ShipToNames: List of [Text];
                 ShipToCities: List of [Text];
                 WorkDescriptions: List of [Text];
-                Pcs: Integer;
                 DebugInfo: Text;
             begin
-                LineCounter += 1;
-
                 DebugInfo := CollectRelatedDocuments(InvoiceNos, ShipToNames, ShipToCities, WorkDescriptions);
-                Pcs := CountDistinctLabels(PostedWhseShipmentHeader.Label);
 
-                ExcelBuf.NewRow();
-                // A 單數
-                ExcelBuf.AddColumn(LineCounter, false, '', false, false, false, '0', ExcelBuf."Cell Type"::Number);
-                // B 發票號碼  (all related posted sales invoices)
-                ExcelBuf.AddColumn(JoinList(InvoiceNos), false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);
-                // C BARCODE NBR  (Label of the posted warehouse shipment)
-                ExcelBuf.AddColumn(PostedWhseShipmentHeader.Label, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);
-                // D 公司名 / 收件人  (Ship-to Name of the posted sales invoice(s))
-                ExcelBuf.AddColumn(JoinList(ShipToNames), false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);
-                // E 地區  (Ship-to City of the posted sales shipment(s))
-                ExcelBuf.AddColumn(JoinList(ShipToCities), false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);
-                // F 件數  (counted from Label; blank if Label is empty)
-                if Pcs > 0 then
-                    ExcelBuf.AddColumn(Pcs, false, '', false, false, false, '0', ExcelBuf."Cell Type"::Number)
-                else
-                    ExcelBuf.AddColumn('', false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);
-                // G 備註  (Work Description of the posted sales invoice(s))
-                ExcelBuf.AddColumn(JoinList(WorkDescriptions), false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);
-                // H debug (only when the option is ticked)
-                if ShowDebugInfo then
-                    ExcelBuf.AddColumn(DebugInfo, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);
+                WriteRow(
+                  JoinList(InvoiceNos),              // B 發票號碼  (all related posted sales invoices)
+                  PostedWhseShipmentHeader.Label,    // C BARCODE NBR  (Label of the posted warehouse shipment)
+                  JoinList(ShipToNames),             // D 公司名 / 收件人  (Ship-to Name of the posted sales invoice(s))
+                  JoinList(ShipToCities),            // E 地區  (Ship-to City of the posted sales shipment(s))
+                  PostedWhseShipmentHeader.Quantity, // F 件數  (Quantity field of the posted warehouse shipment header)
+                  JoinList(WorkDescriptions),        // G 備註  (Work Description of the posted sales invoice(s))
+                  DebugInfo);
+            end;
+        }
+
+        dataitem(ItemJournalLine; "Item Journal Line")
+        {
+            RequestFilterFields = "Journal Template Name", "Journal Batch Name", "Posting Date", "Document No.";
+
+            trigger OnPreDataItem()
+            begin
+                if not IncludeItemJournal then
+                    CurrReport.Break();
+                Clear(ProcessedJournalDocs);
+            end;
+
+            trigger OnAfterGetRecord()
+            var
+                DocKey: Text;
+                ExternalDocNo: Text;
+                LabelTxt: Text;
+                QuantityTxt: Text;
+                CustomerTxt: Text;
+                RegionTxt: Text;
+                RemarksTxt: Text;
+            begin
+                // one report line per item journal document (template + batch + document no.)
+                DocKey := ItemJournalLine."Journal Template Name" + '|' + ItemJournalLine."Journal Batch Name" + '|' + ItemJournalLine."Document No.";
+                if ProcessedJournalDocs.Contains(DocKey) then
+                    CurrReport.Skip();
+                ProcessedJournalDocs.Add(DocKey);
+
+                GetJournalDocumentValues(ItemJournalLine, ExternalDocNo, LabelTxt, QuantityTxt, CustomerTxt, RegionTxt, RemarksTxt);
+
+                WriteRow(
+                  ExternalDocNo, // B  External Document No. of the first journal line
+                  LabelTxt,      // C  Label
+                  CustomerTxt,   // D  Customer
+                  RegionTxt,     // E  Region
+                  QuantityTxt,   // F  Quantity (text)
+                  RemarksTxt,    // G  Remarks
+                  StrSubstNo('Item journal %1 / %2 / %3', ItemJournalLine."Journal Template Name", ItemJournalLine."Journal Batch Name", ItemJournalLine."Document No."));
             end;
         }
     }
+
+    requestpage
+    {
+        layout
+        {
+            area(Content)
+            {
+                group(Options)
+                {
+                    Caption = 'Options';
+                    field(IncludePostedShipmentsField; IncludePostedShipments)
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Include posted warehouse shipments';
+                        ToolTip = 'Adds one line per posted warehouse shipment that matches the filters.';
+                    }
+                    field(IncludeItemJournalField; IncludeItemJournal)
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Include unposted item journals';
+                        ToolTip = 'Adds one line per item journal document that matches the Item Journal Line filters.';
+                    }
+                    field(ShowDebugInfoField; ShowDebugInfo)
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Show debug column';
+                        ToolTip = 'Adds a column H showing which sales shipments and which link found the invoices.';
+                    }
+                }
+            }
+        }
+    }
+
+    var
+        ExcelBuf: Record "Excel Buffer" temporary;
+        LineCounter: Integer;
+        ShowDebugInfo: Boolean;
+        IncludePostedShipments: Boolean;
+        IncludeItemJournal: Boolean;
+        ProcessedJournalDocs: List of [Text];
+        Separator: Label ' / ', Locked = true;
+
+    trigger OnInitReport()
+    begin
+        IncludePostedShipments := true;
+        IncludeItemJournal := false;
+    end;
 
     trigger OnPreReport()
     begin
@@ -91,12 +169,6 @@ report 50003 "Janco Receiving Sheet"
         ExcelBuf.CloseBook();
         ExcelBuf.OpenExcel();
     end;
-
-    var
-        ExcelBuf: Record "Excel Buffer" temporary;
-        LineCounter: Integer;
-        ShowDebugInfo: Boolean;
-        Separator: Label ' / ', Locked = true;
 
     // ------------------------------------------------------------------
     // Related documents of the current posted warehouse shipment
@@ -201,69 +273,52 @@ report 50003 "Janco Receiving Sheet"
     end;
 
     // ------------------------------------------------------------------
-    // PCS: split Label by comma; "HCP-2608378-8384" = 7 labels; anything else = 1;
-    // count DISTINCT labels over all parts.
+    // One report line (columns A to G, plus H when the debug option is ticked)
     // ------------------------------------------------------------------
-    local procedure CountDistinctLabels(LabelText: Text): Integer
-    var
-        Labels: List of [Text];
-        Part: Text;
+    local procedure WriteRow(InvoiceNoTxt: Text; LabelTxt: Text; CustomerTxt: Text; RegionTxt: Text; QuantityTxt: Text; RemarksTxt: Text; DebugInfo: Text)
     begin
-        foreach Part in LabelText.Split(',') do begin
-            Part := DelChr(CleanText(Part), '<>', ' ');
-            if Part <> '' then
-                ExpandLabelPart(Part, Labels);
-        end;
-        exit(Labels.Count());
+        LineCounter += 1;
+
+        ExcelBuf.NewRow();
+        ExcelBuf.AddColumn(LineCounter, false, '', false, false, false, '0', ExcelBuf."Cell Type"::Number); // A 單數
+        ExcelBuf.AddColumn(InvoiceNoTxt, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);   // B
+        ExcelBuf.AddColumn(LabelTxt, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);       // C
+        ExcelBuf.AddColumn(CustomerTxt, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);    // D
+        ExcelBuf.AddColumn(RegionTxt, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);      // E
+        ExcelBuf.AddColumn(QuantityTxt, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);    // F
+        ExcelBuf.AddColumn(RemarksTxt, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);     // G
+        if ShowDebugInfo then
+            ExcelBuf.AddColumn(DebugInfo, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);  // H
     end;
 
-    local procedure ExpandLabelPart(Part: Text; var Labels: List of [Text])
+    // ------------------------------------------------------------------
+    // Values of one item journal document (all lines with the same template, batch and document no.)
+    //   External Document No. = first journal line (lowest line no.)
+    //   Label, Quantity, Customer, Region, Remarks = value of the first line that has one
+    // ------------------------------------------------------------------
+    local procedure GetJournalDocumentValues(CurrentLine: Record "Item Journal Line"; var ExternalDocNo: Text; var LabelTxt: Text; var QuantityTxt: Text; var CustomerTxt: Text; var RegionTxt: Text; var RemarksTxt: Text)
     var
-        DashPos: Integer;
-        Head: Text;
-        Tail: Text;
-        Prefix: Text;
-        StartDigits: Text;
-        EndDigits: Text;
-        StartNo: Integer;
-        EndNo: Integer;
-        N: Integer;
-        Width: Integer;
-        NumTxt: Text;
-        Expanded: Boolean;
+        JnlLine: Record "Item Journal Line";
     begin
-        Part := UpperCase(Part);
-        DashPos := LastIndexOf(Part, '-');
+        JnlLine.SetRange("Journal Template Name", CurrentLine."Journal Template Name");
+        JnlLine.SetRange("Journal Batch Name", CurrentLine."Journal Batch Name");
+        JnlLine.SetRange("Document No.", CurrentLine."Document No.");
+        if not JnlLine.FindSet() then
+            exit;
 
-        if DashPos > 1 then begin
-            Head := CopyStr(Part, 1, DashPos - 1);
-            Tail := CopyStr(Part, DashPos + 1);
-            StartDigits := TrailingDigits(Head);
-
-            if IsDigits(Tail) and (StartDigits <> '') then begin
-                Prefix := CopyStr(Head, 1, StrLen(Head) - StrLen(StartDigits));
-                if StrLen(Tail) >= StrLen(StartDigits) then
-                    EndDigits := Tail
-                else
-                    // short end number replaces the last digits of the start number
-                    EndDigits := CopyStr(StartDigits, 1, StrLen(StartDigits) - StrLen(Tail)) + Tail;
-
-                if Evaluate(StartNo, StartDigits) and Evaluate(EndNo, EndDigits) then
-                    if (EndNo >= StartNo) and (EndNo - StartNo < 1000) then begin
-                        Width := StrLen(StartDigits);
-                        for N := StartNo to EndNo do begin
-                            NumTxt := Format(N, 0, 9);
-                            if StrLen(NumTxt) < Width then
-                                NumTxt := PadStr('', Width - StrLen(NumTxt), '0') + NumTxt;
-                            AddDistinct(Labels, Prefix + NumTxt);
-                        end;
-                        Expanded := true;
-                    end;
-            end;
-        end;
-
-        if not Expanded then
-            AddDistinct(Labels, Part); // single label or non-label text such as 雪貨 = 1
+        ExternalDocNo := JnlLine."External Document No.";
+        repeat
+            if LabelTxt = '' then
+                LabelTxt := JnlLine.Label;
+            if QuantityTxt = '' then
+                QuantityTxt := JnlLine."Quantity Text";
+            if CustomerTxt = '' then
+                CustomerTxt := JnlLine.Customer;
+            if RegionTxt = '' then
+                RegionTxt := JnlLine.Region;
+            if RemarksTxt = '' then
+                RemarksTxt := JnlLine.Remarks;
+        until JnlLine.Next() = 0;
     end;
 
     // ------------------------------------------------------------------
@@ -294,39 +349,14 @@ report 50003 "Janco Receiving Sheet"
         Chr13: char;
         Chr10: char;
         Chr9: char;
+
     begin
         // flatten line breaks / tabs so each report line stays on one row
         Chr13 := 13;
         Chr10 := 10;
         Chr9 := 9;
         Whitespace := Format(Chr13) + Format(Chr10) + Format(Chr9);
-        //Whitespace := Format(Chr(13)) + Format(Chr(10)) + Format(Chr(9));
+        //Whitespace := Format(Char(13)) + Format(Char(10)) + Format(Char(9));
         exit(DelChr(ConvertStr(Value, Whitespace, '   '), '<>', ' '));
-    end;
-
-    local procedure LastIndexOf(Value: Text; Char: Text): Integer
-    var
-        i: Integer;
-    begin
-        for i := StrLen(Value) downto 1 do
-            if CopyStr(Value, i, 1) = Char then
-                exit(i);
-        exit(0);
-    end;
-
-    local procedure IsDigits(Value: Text): Boolean
-    begin
-        exit((Value <> '') and (DelChr(Value, '=', '0123456789') = ''));
-    end;
-
-    local procedure TrailingDigits(Value: Text) Digits: Text
-    var
-        i: Integer;
-    begin
-        for i := StrLen(Value) downto 1 do
-            if IsDigits(CopyStr(Value, i, 1)) then
-                Digits := CopyStr(Value, i, 1) + Digits
-            else
-                exit;
     end;
 }
