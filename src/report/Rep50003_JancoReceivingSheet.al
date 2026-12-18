@@ -309,9 +309,9 @@ report 50003 "Janco Receiving Sheet"
         ExternalDocNo := JnlLine."External Document No.";
         repeat
             if LabelTxt = '' then
-                LabelTxt := JnlLine.Label;
+                LabelTxt := JnlLine."Janco Label";
             if QuantityTxt = '' then
-                QuantityTxt := JnlLine."Quantity Text";
+                QuantityTxt := JnlLine."Janco Quantity (text)";
             if CustomerTxt = '' then
                 CustomerTxt := JnlLine.Customer;
             if RegionTxt = '' then

@@ -9,15 +9,15 @@ tableextension 50002 "PSZ Item Journal Line" extends "Item Journal Line"
         }
 
         // ---- Receiving sheet fields (IDs from 50023) ----
-        field(50023; Label; Text[100])
+        field(50023; "Janco Label"; Text[100])
         {
-            Caption = 'Label';
+            Caption = 'Janco Label';
             DataClassification = CustomerContent;
         }
         // Named "Quantity Text" because the base table already has a field called "Quantity".
-        field(50024; "Quantity Text"; Text[100])
+        field(50024; "Janco Quantity (text)"; Text[100])
         {
-            Caption = 'Quantity (Text)';
+            Caption = 'Janco Quantity (text)';
             DataClassification = CustomerContent;
         }
         // Text[100] to fit Customer.Name; free text is still accepted.

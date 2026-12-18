@@ -12,12 +12,12 @@ pageextension 50001 ItemLedgerEntriesExt extends "Item Ledger Entries"
             {
                 ApplicationArea = All;
             }
-            field("Label"; Rec.Label)
+            field("Label"; Rec."Janco Label")
             {
                 ApplicationArea = All;
                 ToolTip = 'Specifies the label.';
             }
-            field("Quantity Text"; Rec."Quantity Text")
+            field("Quantity Text"; Rec."Janco Quantity Text")
             {
                 ApplicationArea = All;
                 ToolTip = 'Specifies the quantity as free text.';

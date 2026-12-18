@@ -2,18 +2,18 @@ pageextension 50011 "Item Journal Ext" extends "Item Journal"
 {
     layout
     {
-        addafter("Location Code")
+        addafter("Applies-to Entry")
         {
             field("GenProdPostingGroup"; Rec."Gen. Prod. Posting Group")
             {
                 ApplicationArea = all;
             }
-            field("Label"; Rec.Label)
+            field("Janco Label"; Rec."Janco Label")
             {
                 ApplicationArea = All;
                 ToolTip = 'Specifies the label.';
             }
-            field("Quantity Text"; Rec."Quantity Text")
+            field("Janco Quantity Text"; Rec."Janco Quantity (text)")
             {
                 ApplicationArea = All;
                 ToolTip = 'Specifies the quantity as free text.';

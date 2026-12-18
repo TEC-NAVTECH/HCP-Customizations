@@ -9,15 +9,15 @@ tableextension 50003 "PSZ Item Ledger Entry" extends "Item Ledger Entry"
         }
 
         // ---- Receiving sheet fields (IDs from 50023), same as on the Item Journal Line ----
-        field(50023; Label; Text[100])
+        field(50023; "Janco Label"; Text[100])
         {
-            Caption = 'Label';
+            Caption = 'Janco Label';
             DataClassification = CustomerContent;
         }
         // Named "Quantity Text" because the base table already has a field called "Quantity".
-        field(50024; "Quantity Text"; Text[100])
+        field(50024; "Janco Quantity Text"; Text[100])
         {
-            Caption = 'Quantity (Text)';
+            Caption = 'Janco Quantity (Text)';
             DataClassification = CustomerContent;
         }
         field(50025; Customer; Text[100])
