@@ -61,10 +61,6 @@ report 50002 "HCP Statement"
 
                 trigger OnAfterGetRecord()
                 begin
-                    Clear(HideRecord);
-                    if "Due Date" > DisplayDueDate then
-                        HideRecord := true;
-
                     Clear(DocTypeCode);
                     Case "Document Type" of
                         "Document Type"::Invoice:
@@ -77,7 +73,11 @@ report 50002 "HCP Statement"
                             DocTypeCode := 'P';
                     End;
 
-                    SumRemainingAmount += "Remaining Amount";
+                    Clear(HideRecord);
+                    if "Due Date" > DisplayDueDate then
+                        HideRecord := true
+                    else
+                        SumRemainingAmount += "Remaining Amount";
 
                     if "Due Date" <= AgingDate[1] then
                         OverDueAmt[1] += "Remaining Amount"
