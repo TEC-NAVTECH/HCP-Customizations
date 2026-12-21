@@ -79,12 +79,12 @@ Cstr(Fields!CustAddr4.Value) + Chr(177) +
 Cstr(Fields!CustAddr5.Value) + Chr(177) + 
 Cstr(Fields!CustAddr6.Value) + Chr(177) + 
 Cstr(Fields!EndDate.Value) + Chr(177) +
-Cstr(Fields!SumRemainingAmount.Value) + Chr(177) +
-Cstr(Fields!OverDueAmt4.Value) + Chr(177) +
-Cstr(Fields!OverDueAmt3.Value) + Chr(177) +
-Cstr(Fields!OverDueAmt2.Value) + Chr(177) +
-Cstr(Fields!OverDueAmt1.Value) + Chr(177) +
-Cstr("") + Chr(177) +
+Cstr(Last(Fields!SumRemainingAmount.Value)) + Chr(177) +
+Cstr(Last(Fields!OverDueAmt4.Value)) + Chr(177) +
+Cstr(Last(Fields!OverDueAmt3.Value)) + Chr(177) +
+Cstr(Last(Fields!OverDueAmt2.Value)) + Chr(177) +
+Cstr(Last(Fields!OverDueAmt1.Value)) + Chr(177) +
+Cstr(Fields!CurrencyCode.Value) + Chr(177) +
 Cstr("") + Chr(177) +
 Cstr("")
 , 1)</Hidden>
@@ -378,7 +378,7 @@ Cstr("")
                                               <Paragraph>
                                                 <TextRuns>
                                                   <TextRun>
-                                                    <Value>BALANCE HK$</Value>
+                                                    <Value>="BALANCE " &amp; Fields!CurrencyCode.Value</Value>
                                                     <Style>
                                                       <FontSize>9pt</FontSize>
                                                     </Style>
@@ -514,7 +514,7 @@ Cstr("")
                                               <Paragraph>
                                                 <TextRuns>
                                                   <TextRun>
-                                                    <Value>AMOUNT HK$</Value>
+                                                    <Value>="AMOUNT " &amp; Fields!CurrencyCode.Value</Value>
                                                     <Style>
                                                       <FontSize>9pt</FontSize>
                                                     </Style>
@@ -842,6 +842,9 @@ Cstr("")
                                   </TablixMember>
                                   <TablixMember>
                                     <Group Name="Details" />
+                                    <Visibility>
+                                      <Hidden>=Fields!HideRecord.Value = true</Hidden>
+                                    </Visibility>
                                   </TablixMember>
                                 </TablixMembers>
                               </TablixRowHierarchy>
@@ -1361,7 +1364,6 @@ Cstr("")
                 </Paragraph>
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
-              <Top>0cm</Top>
               <Left>13.75cm</Left>
               <Height>0.5cm</Height>
               <Width>5.3cm</Width>
@@ -2076,7 +2078,6 @@ Cstr("")
               <Value>=Convert.ToBase64String(Fields!CompanyInfoPicture.Value)</Value>
               <MIMEType>image/bmp</MIMEType>
               <Sizing>FitProportional</Sizing>
-              <Top>0cm</Top>
               <Left>11.65cm</Left>
               <Height>3.4cm</Height>
               <Width>2.1cm</Width>
@@ -2818,6 +2819,9 @@ End Function
         <Field Name="CustAddr8">
           <DataField>CustAddr8</DataField>
         </Field>
+        <Field Name="CurrencyCode">
+          <DataField>CurrencyCode</DataField>
+        </Field>
         <Field Name="CompanyInfoPicture">
           <DataField>CompanyInfoPicture</DataField>
         </Field>
@@ -2896,8 +2900,8 @@ End Function
         <Field Name="OverDueAmt4">
           <DataField>OverDueAmt4</DataField>
         </Field>
-        <Field Name="OverDueAmt5">
-          <DataField>OverDueAmt5</DataField>
+        <Field Name="HideRecord">
+          <DataField>HideRecord</DataField>
         </Field>
       </Fields>
       <Query>

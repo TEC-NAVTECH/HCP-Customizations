@@ -24,6 +24,7 @@ report 50002 "HCP Statement"
             column(CustAddr6; CustAddr[6]) { }
             column(CustAddr7; CustAddr[7]) { }
             column(CustAddr8; CustAddr[8]) { }
+            column(CurrencyCode; CurrencyCode) { }
 
             column(CompanyInfoPicture; CompanyInformation.Picture) { }
             column(CompanyInfoName; CompanyInformation.Name) { }
@@ -43,7 +44,7 @@ report 50002 "HCP Statement"
                 DataItemLink = "Customer No." = field("No.");
                 DataItemLinkReference = Customer;
                 DataItemTableView = SORTING("Customer No.", Open, "Due Date") where(Open = const(true));
-                CalcFields = "HCP Local/Overseas";
+                CalcFields = "HCP Local/Overseas", "Remaining Amount";
 
                 column(DocumentDate; Format("Document Date", 0, '<Day,2>/<Month,2>/<Year4>')) { }
                 column(DocTypeCode; DocTypeCode) { }
@@ -56,10 +57,14 @@ report 50002 "HCP Statement"
                 column(OverDueAmt2; Format(OverDueAmt[2], 0, '<Precision,2:2><Standard Format,0>')) { }
                 column(OverDueAmt3; Format(OverDueAmt[3], 0, '<Precision,2:2><Standard Format,0>')) { }
                 column(OverDueAmt4; Format(OverDueAmt[4], 0, '<Precision,2:2><Standard Format,0>')) { }
-                column(OverDueAmt5; Format(OverDueAmt[5], 0, '<Precision,2:2><Standard Format,0>')) { }
+                column(HideRecord; HideRecord) { }
 
                 trigger OnAfterGetRecord()
                 begin
+                    Clear(HideRecord);
+                    if "Due Date" > DisplayDueDate then
+                        HideRecord := true;
+
                     Clear(DocTypeCode);
                     Case "Document Type" of
                         "Document Type"::Invoice:
@@ -74,25 +79,23 @@ report 50002 "HCP Statement"
 
                     SumRemainingAmount += "Remaining Amount";
 
-                    if "Due Date" <= AgingDate[5] then
-                        OverDueAmt[5] += "Remaining Amount"
+                    if "Due Date" <= AgingDate[1] then
+                        OverDueAmt[1] += "Remaining Amount"
                     else
-                        if "Due Date" <= AgingDate[4] then
-                            OverDueAmt[4] += "Remaining Amount"
+                        if "Due Date" <= AgingDate[2] then
+                            OverDueAmt[2] += "Remaining Amount"
                         else
                             if "Due Date" <= AgingDate[3] then
                                 OverDueAmt[3] += "Remaining Amount"
                             else
-                                if "Due Date" <= AgingDate[2] then
-                                    OverDueAmt[2] += "Remaining Amount"
-                                else
-                                    OverDueAmt[1] += "Remaining Amount";
+                                if "Due Date" <= AgingDate[4] then
+                                    OverDueAmt[4] += "Remaining Amount";
                 end;
 
                 trigger OnPreDataItem()
                 begin
                     if AsOfDate <> 0D then
-                        SetRange("Posting Date", 0D, AsOfDate);
+                        SetRange("Due Date", 0D, AsOfDate);
 
                     case LocalOverseaOption of
                         LocalOverseaOption::Local:
@@ -111,6 +114,12 @@ report 50002 "HCP Statement"
 
                 Clear(SumRemainingAmount);
                 Clear(OverDueAmt);
+
+                Clear(CurrencyCode);
+                if "Currency Code" = '' then
+                    CurrencyCode := GeneralLedgerSetup."LCY Code"
+                else
+                    CurrencyCode := "Currency Code";
             end;
         }
     }
@@ -136,6 +145,12 @@ report 50002 "HCP Statement"
                     {
                         ApplicationArea = all;
                         Caption = 'Enter Aging Period (0,30,60,90,120)';
+
+                        trigger OnValidate()
+                        begin
+                            if not (AgingPeriodDay in [0, 30, 60, 90, 120]) then
+                                Error('Aging Period Day must be 0, 30, 60, 90, or 120.')
+                        end;
                     }
 
                     field(LocalOverseaOption; LocalOverseaOption)
@@ -146,11 +161,6 @@ report 50002 "HCP Statement"
                 }
             }
         }
-
-        trigger OnOpenPage()
-        begin
-            AsOfDate := Today();
-        end;
     }
 
     rendering
@@ -165,6 +175,8 @@ report 50002 "HCP Statement"
 
     trigger OnPreReport()
     begin
+        GeneralLedgerSetup.Get();
+
         CompanyInformation.Get();
         CompanyInformation.Calcfields(Picture);
         Clear(CompanyAddr);
@@ -176,25 +188,44 @@ report 50002 "HCP Statement"
         CompanyAddr[6] := 'Email: ' + CompanyInformation."E-Mail";
         CompressArray(CompanyAddr);
 
-        AgingDate[5] := AsOfDate;                           // NOT DUE
-        AgingDate[4] := CalcDate('30D', AgingDate[5]);      // 0 - 30 CURRENT
-        AgingDate[3] := CalcDate('30D', AgingDate[4]);      // 31 - 90D         
-        AgingDate[2] := CalcDate('30D', AgingDate[3]);      // 91 - 120D
-        AgingDate[1] := CalcDate('30D', AgingDate[2]);      // OVER 120D
+        AgingDate[4] := AsOfDate;                           // 0 - 30D
+        AgingDate[3] := CalcDate('-30D', AsOfDate);         // 31 - 90D
+        AgingDate[2] := CalcDate('-60D', AsOfDate);         // 91 - 120D
+        AgingDate[1] := CalcDate('-120D', AsOfDate);        // OVER 120 DAYS 
+
+
+        case AgingPeriodDay of
+            0:
+                DisplayDueDate := AsOfDate;
+            30:
+                DisplayDueDate := CalcDate('-30D', AsOfDate);
+            60:
+                DisplayDueDate := CalcDate('-60D', AsOfDate);
+            90:
+                DisplayDueDate := CalcDate('-90D', AsOfDate);
+            120:
+                DisplayDueDate := CalcDate('-120D', AsOfDate);
+            else
+                DisplayDueDate := AsOfDate;
+        end;
     end;
 
 
     var
         CompanyInformation: Record "Company Information";
-        CustAddr: array[8] of Text;
-        CompanyAddr: array[8] of Text;
-        Statement: Report Statement;
+        GeneralLedgerSetup: Record "General Ledger Setup";
         FormatAddr: Codeunit "Format Address";
-        AsOfDate: Date;
+        Statement: Report Statement;
+        CurrencyCode: Code[5];
         DocTypeCode: Code[1];
+        AgingDate: array[4] of Date;
+        AsOfDate: Date;
+        OverDueAmt: array[4] of Decimal;
         SumRemainingAmount: Decimal;
-        AgingDate: array[5] of Date;
-        OverDueAmt: array[5] of Decimal;
         AgingPeriodDay: Integer;
         LocalOverseaOption: Option " ",Local,Overseas;
+        CompanyAddr: array[8] of Text;
+        CustAddr: array[8] of Text;
+        DisplayDueDate: Date;
+        HideRecord: Boolean;
 }
