@@ -186,7 +186,7 @@ report 50002 "HCP Statement"
         {
             type = RDLC;
             Caption = 'HCP Statement';
-            LayoutFile = './src/ReportLayout/50002.Statement.rdlc';
+            LayoutFile = './src/ReportLayout/50002.HCPStatement.rdlc';
         }
     }
 

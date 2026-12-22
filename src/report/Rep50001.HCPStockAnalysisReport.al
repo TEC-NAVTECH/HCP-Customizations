@@ -35,78 +35,42 @@ report 50001 "HCP StockAnalysisReport"
             trigger OnAfterGetRecord()
             begin
                 fInitValue;
-
-                ValueEntry.Reset();
-                ValueEntry.SetCurrentKey("Source Type", "Source No.", "Posting Date", "Item Ledger Entry Type");
-                ValueEntry.SetRange("Source Type", ValueEntry."Source Type"::Vendor);
-                ValueEntry.SetRange("Source No.", "No.");
-
-                // OPENING STOCK
-                ValueEntry.SetRange("Posting Date", 0D, PeriodStart - 1);
-                ValueEntry.CalcSums("Cost Amount (Actual)");
-                OpeningStockValue := ValueEntry."Cost Amount (Actual)";
-
-
-                // PURCHASE
-                ValueEntry.SetRange("Item Ledger Entry Type", ValueEntry."Item Ledger Entry Type"::Purchase);
-                ValueEntry.SetRange("Posting Date", PeriodStart, PeriodEnd);
-                ValueEntry.CalcSums("Cost Amount (Actual)");
-                PurchaseValue := ValueEntry."Cost Amount (Actual)";
-
-
-                // COST
-                ValueEntry.SetRange("Item Ledger Entry Type", ValueEntry."Item Ledger Entry Type"::Sale);
-                ValueEntry.SetRange("Posting Date", PeriodStart, PeriodEnd);
-                ValueEntry.CalcSums("Cost Amount (Actual)");
-                CostValue := ValueEntry."Cost Amount (Actual)";
-
-
-                // ADJUSTMENT            
-                ValueEntry.SetFilter("Item Ledger Entry Type", '%1|%2|%3',
-                        ValueEntry."Item Ledger Entry Type"::"Negative Adjmt.",
-                        ValueEntry."Item Ledger Entry Type"::"Positive Adjmt.",
-                        ValueEntry."Item Ledger Entry Type"::Transfer);
-                ValueEntry.SetRange("Posting Date", PeriodStart, PeriodEnd);
-                ValueEntry.CalcSums("Cost Amount (Actual)");
-                AdjustmentValue := ValueEntry."Cost Amount (Actual)";
-
-
-                // CLOSING
-                ValueEntry.SetRange("Item Ledger Entry Type");
-                ValueEntry.SetRange("Posting Date", 0D, PeriodEnd);
-                ValueEntry.CalcSums("Cost Amount (Actual)");
-                ClosingValue := ValueEntry."Cost Amount (Actual)";
-
-
-                // SALES
-                ValueEntry.SetRange("Item Ledger Entry Type", ValueEntry."Item Ledger Entry Type"::Sale);
-                ValueEntry.SetRange("Posting Date", PeriodStart, PeriodEnd);
-                ValueEntry.CalcSums("Sales Amount (Actual)");
-                SalesValue := ValueEntry."Sales Amount (Actual)";
+                fCalculate(PeriodStart, PeriodEnd, OpeningStockValue,
+                                                   PurchaseValue,
+                                                   AdjustmentValue,
+                                                   BookInValue,
+                                                   ClosingValue,
+                                                   SalesValue,
+                                                   EstCostValue);
 
 
                 // GROSS PROFIT
                 GrossProfitValue := SalesValue + CostValue;
 
-
                 // GROSS PROFIT %
                 if SalesValue <> 0 then
                     GrossProfitPct := GrossProfitValue / SalesValue * 100;
 
+                // COST
+                CostValue := OpeningStockValue + PurchaseValue + AdjustmentValue - ClosingValue + BookInValue + EstCostValue;
 
-                // BOOK IN / WRITTEN OFF
 
 
-                // ESTIMATE COST
-                ValueEntry.SetRange("Item Ledger Entry Type");
-                ValueEntry.SetRange("Posting Date");
-                ValueEntry.CalcSums("Cost Amount (Expected)");
-                EstCostValue := ValueEntry."Cost Amount (Expected)";
-
+                // CALCULATE PREVIOUS MONTH
+                fCalculate(lastPeriodStart, lastPeriodEnd, LastOpeningStockValue,
+                                                           LastPurchaseValue,
+                                                           LastAdjustmentValue,
+                                                           LastBookInValue,
+                                                           LastClosingValue,
+                                                           LastSalesValue,
+                                                           LastEstCostValue);
+                LastCostValue := lastOpeningStockValue + lastPurchaseValue + lastAdjustmentValue - lastClosingValue + lastBookInValue + lastEstCostValue;
 
                 // YTD COST
+                YTDCostValue := CostValue + LastCostValue;
 
                 // YTD SALES
+                YTDSalesValue := SalesValue + LastSalesValue;
 
                 // YTD GP
                 YTDGPValue := YTDSalesValue - YTDCostValue;
@@ -159,9 +123,69 @@ report 50001 "HCP StockAnalysisReport"
         {
             type = RDLC;
             Caption = 'HCP Stock Analysis Report';
-            LayoutFile = './src/ReportLayout/50001.StockAnalysisReport.rdlc';
+            LayoutFile = './src/ReportLayout/50001.HCPStockAnalysisReport.rdlc';
         }
     }
+
+    procedure fCalculate(pPeriodStart: Date; pPeriodEnd: Date; var pOpeningStockValue: Decimal;
+                                                               var pPurchaseValue: Decimal;
+                                                               var pAdjustmentValue: Decimal;
+                                                               var pBookInValue: Decimal;
+                                                               var pClosingValue: Decimal;
+                                                               var pSalesValue: Decimal;
+                                                               var pEstCostValue: Decimal)
+    begin
+        ValueEntry.Reset();
+        ValueEntry.SetCurrentKey("Source Type", "Source No.", "Posting Date", "Item Ledger Entry Type");
+        ValueEntry.SetRange("Source Type", ValueEntry."Source Type"::Vendor);
+        ValueEntry.SetRange("Source No.", Vendor."No.");
+
+        // OPENING STOCK
+        ValueEntry.SetRange("Posting Date", 0D, pPeriodStart - 1);
+        ValueEntry.CalcSums("Cost Amount (Actual)");
+        pOpeningStockValue := ValueEntry."Cost Amount (Actual)";
+
+
+        // PURCHASE
+        ValueEntry.SetRange("Item Ledger Entry Type", ValueEntry."Item Ledger Entry Type"::Purchase);
+        ValueEntry.SetRange("Posting Date", pPeriodStart, pPeriodEnd);
+        ValueEntry.CalcSums("Cost Amount (Actual)");
+        pPurchaseValue := ValueEntry."Cost Amount (Actual)";
+
+
+        // ADJUSTMENT & BOOK IN / WRITTEN OFF
+        StockAnalysisEntry.Reset();
+        StockAnalysisEntry.SetRange("Vendor No.", Vendor."No.");
+        StockAnalysisEntry.SetRange("Period Start Date", pPeriodStart);
+        StockAnalysisEntry.SetRange("Period End Date", pPeriodEnd);
+        if StockAnalysisEntry.FindFirst() then begin
+            pAdjustmentValue := StockAnalysisEntry.Adjustment;
+            pBookInValue := StockAnalysisEntry."Book In / Written Off";
+        end;
+
+
+        // CLOSING
+        ValueEntry.SetRange("Item Ledger Entry Type");
+        ValueEntry.SetRange("Posting Date", 0D, pPeriodEnd);
+        ValueEntry.CalcSums("Cost Amount (Actual)");
+        pClosingValue := ValueEntry."Cost Amount (Actual)";
+
+
+        // SALES
+        ValueEntry.SetRange("Item Ledger Entry Type", ValueEntry."Item Ledger Entry Type"::Sale);
+        ValueEntry.SetRange("Posting Date", pPeriodStart, pPeriodEnd);
+        ValueEntry.CalcSums("Sales Amount (Actual)");
+        pSalesValue := ValueEntry."Sales Amount (Actual)";
+
+
+        // ESTIMATE COST
+        ValueEntry.SetRange("Item Ledger Entry Type");
+        ValueEntry.SetRange("Posting Date");
+        ValueEntry.CalcSums("Cost Amount (Expected)");
+        pEstCostValue := ValueEntry."Cost Amount (Expected)";
+    end;
+
+
 
 
     trigger OnPreReport()
@@ -171,6 +195,9 @@ report 50001 "HCP StockAnalysisReport"
         if PeriodEnd = 0D then error('Please input Period End Date');
 
         ReportTitle := 'Stock Analysis Report - ' + Format(PeriodStart, 0, '<Month Text,3> <Year4>');
+
+        lastPeriodStart := CalcDate('-1M', PeriodStart);
+        lastPeriodEnd := CalcDate('<CM>', lastPeriodStart);
     end;
 
     local procedure fInitValue()
@@ -189,13 +216,25 @@ report 50001 "HCP StockAnalysisReport"
         Clear(YTDSalesValue);
         Clear(YTDGPValue);
         Clear(YTDPct);
+
+        Clear(LastOpeningStockValue);
+        Clear(LastPurchaseValue);
+        Clear(LastAdjustmentValue);
+        Clear(LastBookInValue);
+        Clear(LastClosingValue);
+        Clear(LastSalesValue);
+        Clear(LastEstCostValue);
+        Clear(LastCostValue);
     end;
 
     var
         CompanyInformation: Record "Company Information";
+        StockAnalysisEntry: Record "HCP Stock Analysis Entry";
         ValueEntry: Record "Value Entry";
         PeriodEnd: Date;
         PeriodStart: Date;
+        lastPeriodEnd: Date;
+        lastPeriodStart: Date;
         AdjustmentValue: Decimal;
         BookInValue: Decimal;
         ClosingValue: Decimal;
@@ -211,4 +250,12 @@ report 50001 "HCP StockAnalysisReport"
         YTDPct: Decimal;
         YTDSalesValue: Decimal;
         ReportTitle: text;
+        LastOpeningStockValue: Decimal;
+        LastPurchaseValue: Decimal;
+        LastAdjustmentValue: Decimal;
+        LastBookInValue: Decimal;
+        LastClosingValue: Decimal;
+        LastSalesValue: Decimal;
+        LastEstCostValue: Decimal;
+        LastCostValue: Decimal;
 }
