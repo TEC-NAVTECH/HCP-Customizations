@@ -109,6 +109,15 @@ report 50002 "HCP Statement"
 
             trigger OnAfterGetRecord()
             begin
+                CustLedgerEntry.Reset();
+                CustLedgerEntry.SetCurrentKey("Customer No.", Open, "Due Date");
+                CustLedgerEntry.SetRange("Customer No.", Customer."No.");
+                CustLedgerEntry.SetRange(Open, true);
+                CustLedgerEntry.SetRange("Due Date", 0D, DisplayDueDate);
+                if CustLedgerEntry.IsEmpty then
+                    CurrReport.Skip();
+
+
                 Clear(CustAddr);
                 FormatAddr.Customer(CustAddr, Customer);
 
@@ -213,19 +222,20 @@ report 50002 "HCP Statement"
 
     var
         CompanyInformation: Record "Company Information";
+        CustLedgerEntry: Record "Cust. Ledger Entry";
         GeneralLedgerSetup: Record "General Ledger Setup";
         FormatAddr: Codeunit "Format Address";
         Statement: Report Statement;
+        HideRecord: Boolean;
         CurrencyCode: Code[5];
         DocTypeCode: Code[1];
         AgingDate: array[4] of Date;
         AsOfDate: Date;
+        DisplayDueDate: Date;
         OverDueAmt: array[4] of Decimal;
         SumRemainingAmount: Decimal;
         AgingPeriodDay: Integer;
         LocalOverseaOption: Option " ",Local,Overseas;
         CompanyAddr: array[8] of Text;
         CustAddr: array[8] of Text;
-        DisplayDueDate: Date;
-        HideRecord: Boolean;
 }
