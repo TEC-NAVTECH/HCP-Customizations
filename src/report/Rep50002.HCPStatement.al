@@ -119,7 +119,15 @@ report 50002 "HCP Statement"
 
 
                 Clear(CustAddr);
-                FormatAddr.Customer(CustAddr, Customer);
+                CustAddr[1] := Customer.Name;
+                CustAddr[2] := Customer."Name 2";
+                CustAddr[3] := Customer.Contact;
+                CustAddr[4] := Customer.Address;
+                CustAddr[5] := Customer."Address 2";
+                CompressArray(CustAddr);
+
+                //FormatAddr.Customer(CustAddr, Customer);
+
 
                 Clear(SumRemainingAmount);
                 Clear(OverDueAmt);

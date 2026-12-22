@@ -176,13 +176,13 @@ Cstr("")
                                     <Width>2.7cm</Width>
                                   </TablixColumn>
                                   <TablixColumn>
-                                    <Width>2.5cm</Width>
+                                    <Width>3cm</Width>
                                   </TablixColumn>
                                   <TablixColumn>
                                     <Width>1.2cm</Width>
                                   </TablixColumn>
                                   <TablixColumn>
-                                    <Width>3.5cm</Width>
+                                    <Width>3cm</Width>
                                   </TablixColumn>
                                 </TablixColumns>
                                 <TablixRows>
@@ -451,7 +451,7 @@ Cstr("")
                                               <RightBorder>
                                                 <Style>None</Style>
                                               </RightBorder>
-                                              <PaddingLeft>2pt</PaddingLeft>
+                                              <PaddingLeft>10pt</PaddingLeft>
                                               <PaddingRight>2pt</PaddingRight>
                                               <PaddingTop>2pt</PaddingTop>
                                               <PaddingBottom>2pt</PaddingBottom>
@@ -743,7 +743,7 @@ Cstr("")
                                               <Border>
                                                 <Style>None</Style>
                                               </Border>
-                                              <PaddingLeft>2pt</PaddingLeft>
+                                              <PaddingLeft>10pt</PaddingLeft>
                                               <PaddingRight>2pt</PaddingRight>
                                               <PaddingTop>2pt</PaddingTop>
                                               <PaddingBottom>2pt</PaddingBottom>
@@ -1553,7 +1553,7 @@ Cstr("")
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
               <Top>4cm</Top>
-              <Left>11.75cm</Left>
+              <Left>12.0675cm</Left>
               <Height>0.5cm</Height>
               <Width>3.3cm</Width>
               <ZIndex>20</ZIndex>
@@ -1584,7 +1584,7 @@ Cstr("")
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
               <Top>5.6cm</Top>
-              <Left>11.75cm</Left>
+              <Left>12.0675cm</Left>
               <Height>0.5cm</Height>
               <Width>3.1cm</Width>
               <ZIndex>21</ZIndex>
@@ -1891,7 +1891,7 @@ Cstr("")
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
               <Top>4.5cm</Top>
-              <Left>11.75cm</Left>
+              <Left>12.0675cm</Left>
               <Height>0.4cm</Height>
               <Width>6.7cm</Width>
               <ZIndex>31</ZIndex>
@@ -1953,7 +1953,7 @@ Cstr("")
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
               <Top>6.1cm</Top>
-              <Left>11.75cm</Left>
+              <Left>12.0675cm</Left>
               <Height>0.4cm</Height>
               <Width>3.1cm</Width>
               <ZIndex>33</ZIndex>
@@ -2078,8 +2078,8 @@ Cstr("")
               <Value>=Convert.ToBase64String(Fields!CompanyInfoPicture.Value)</Value>
               <MIMEType>image/bmp</MIMEType>
               <Sizing>FitProportional</Sizing>
-              <Left>11.75cm</Left>
-              <Height>3.4cm</Height>
+              <Left>11.9cm</Left>
+              <Height>3cm</Height>
               <Width>2.1cm</Width>
               <ZIndex>38</ZIndex>
               <Style>
@@ -2186,7 +2186,7 @@ OVERDUE INVOICE(S)</Value>
                   <rd:DefaultName>Textbox3</rd:DefaultName>
                   <Left>9.1cm</Left>
                   <Height>0.6cm</Height>
-                  <Width>2.55cm</Width>
+                  <Width>2.72639cm</Width>
                   <ZIndex>2</ZIndex>
                   <Style>
                     <Border>
@@ -2223,7 +2223,7 @@ OVERDUE INVOICE(S)</Value>
                   <Top>0.6cm</Top>
                   <Left>9.1cm</Left>
                   <Height>0.6cm</Height>
-                  <Width>2.55cm</Width>
+                  <Width>2.72639cm</Width>
                   <ZIndex>3</ZIndex>
                   <Style>
                     <Border>
@@ -2255,9 +2255,9 @@ OVERDUE INVOICE(S)</Value>
                     </Paragraph>
                   </Paragraphs>
                   <rd:DefaultName>Textbox3</rd:DefaultName>
-                  <Left>11.65cm</Left>
+                  <Left>11.82639cm</Left>
                   <Height>0.6cm</Height>
-                  <Width>7.35cm</Width>
+                  <Width>7.17361cm</Width>
                   <ZIndex>4</ZIndex>
                   <Style>
                     <Border>
@@ -2292,9 +2292,9 @@ OVERDUE INVOICE(S)</Value>
                   </Paragraphs>
                   <rd:DefaultName>Textbox3</rd:DefaultName>
                   <Top>0.6cm</Top>
-                  <Left>11.65cm</Left>
+                  <Left>11.82639cm</Left>
                   <Height>0.6cm</Height>
-                  <Width>7.35cm</Width>
+                  <Width>7.17361cm</Width>
                   <ZIndex>5</ZIndex>
                   <Style>
                     <Border>
@@ -2314,7 +2314,7 @@ OVERDUE INVOICE(S)</Value>
                     <Paragraph>
                       <TextRuns>
                         <TextRun>
-                          <Value>Please disregard this statement if payment has been made </Value>
+                          <Value>Please disregard this statement if payment has been </Value>
                           <Style>
                             <FontSize>8pt</FontSize>
                           </Style>
@@ -2325,7 +2325,7 @@ OVERDUE INVOICE(S)</Value>
                     <Paragraph>
                       <TextRuns>
                         <TextRun>
-                          <Value>after the statement date.</Value>
+                          <Value>made after the statement date.</Value>
                           <Style>
                             <FontSize>8pt</FontSize>
                           </Style>
@@ -2369,9 +2369,9 @@ OVERDUE INVOICE(S)</Value>
                   </Paragraphs>
                   <rd:DefaultName>Textbox22</rd:DefaultName>
                   <Top>1.50986cm</Top>
-                  <Left>11.65cm</Left>
+                  <Left>12.0675cm</Left>
                   <Height>1.69014cm</Height>
-                  <Width>7.35cm</Width>
+                  <Width>6.9325cm</Width>
                   <ZIndex>6</ZIndex>
                   <Style>
                     <Border>
