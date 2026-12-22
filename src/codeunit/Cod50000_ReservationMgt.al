@@ -75,6 +75,7 @@ codeunit 50000 "Reservation Mgt."
         NewItemLedgEntry.Customer := ItemJournalLine.Customer;
         NewItemLedgEntry.Region := ItemJournalLine.Region;
         NewItemLedgEntry.Remarks := ItemJournalLine.Remarks;
+        NewItemLedgEntry."HCP Note" := ItemJournalLine."HCP Note";
     End;
     //Assign Custom Values to Sales Shipments
     [EventSubscriber(ObjectType::Table, Database::"Tracking Specification", 'OnAfterValidateEvent', 'Lot No.', false, false)]

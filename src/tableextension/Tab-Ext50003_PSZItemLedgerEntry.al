@@ -37,5 +37,10 @@ tableextension 50003 "PSZ Item Ledger Entry" extends "Item Ledger Entry"
             Caption = 'Remarks';
             DataClassification = CustomerContent;
         }
+        field(50122; "HCP Note"; Blob)
+        {
+            Caption = 'Note';
+            DataClassification = CustomerContent;
+        }
     }
 }
