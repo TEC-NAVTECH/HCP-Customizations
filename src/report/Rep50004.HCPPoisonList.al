@@ -1,6 +1,6 @@
 report 50004 "HCP PoisonList"
 {
-    Caption = 'HCP Poison List';
+    Caption = 'Poison List';
     UsageCategory = ReportsAndAnalysis;
     ApplicationArea = All;
     DefaultRenderingLayout = HCPPoisonList;

@@ -1,6 +1,6 @@
 report 50001 "HCP StockAnalysisReport"
 {
-    Caption = 'HCP Stock Analysis Report';
+    Caption = 'Stock Analysis Report';
     UsageCategory = ReportsAndAnalysis;
     ApplicationArea = All;
     DefaultRenderingLayout = StockAnalysisReport;
