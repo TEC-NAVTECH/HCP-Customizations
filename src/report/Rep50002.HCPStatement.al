@@ -38,6 +38,7 @@ report 50002 "HCP Statement"
             column(CompanyAddr7; CompanyAddr[7]) { }
             column(CompanyAddr8; CompanyAddr[8]) { }
             column(EndDate; Format(AsOfDate, 0, '<Day,2>/<Month,2>/<Year4>')) { }
+            column(HideFooterMessage; HideFooterMessage) { }
 
             dataitem(CustomerLedgerEntry; "Cust. Ledger Entry")
             {
@@ -90,6 +91,11 @@ report 50002 "HCP Statement"
                             else
                                 if "Due Date" <= AgingDate[4] then
                                     OverDueAmt[4] += "Remaining Amount";
+
+                    if (OverDueAmt[3] = 0) and (OverDueAmt[2] = 0) and (OverDueAmt[1] = 0) then
+                        HideFooterMessage := true
+                    else
+                        HideFooterMessage := false;
                 end;
 
                 trigger OnPreDataItem()
@@ -128,7 +134,7 @@ report 50002 "HCP Statement"
 
                 //FormatAddr.Customer(CustAddr, Customer);
 
-
+                Clear(HideFooterMessage);
                 Clear(SumRemainingAmount);
                 Clear(OverDueAmt);
 
@@ -246,4 +252,5 @@ report 50002 "HCP Statement"
         LocalOverseaOption: Option " ",Local,Overseas;
         CompanyAddr: array[8] of Text;
         CustAddr: array[8] of Text;
+        HideFooterMessage: Boolean;
 }

@@ -17,6 +17,7 @@ report 50001 "HCP StockAnalysisReport"
             column(ReportTitle; ReportTitle) { }
             column(No_Vendor; "No.") { }
             column(Name_Vendor; Name) { }
+            column(City_Vendor; City) { }
             column(OpeningStockValue; OpeningStockValue) { }
             column(PurchaseValue; PurchaseValue) { }
             column(CostValue; CostValue) { }
@@ -78,7 +79,6 @@ report 50001 "HCP StockAnalysisReport"
                 // YTD %
                 if YTDSalesValue <> 0 then
                     YTDPct := YTDGPValue / YTDSalesValue * 100;
-
             end;
         }
     }

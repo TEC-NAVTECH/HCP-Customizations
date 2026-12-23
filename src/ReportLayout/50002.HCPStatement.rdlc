@@ -85,7 +85,7 @@ Cstr(Last(Fields!OverDueAmt3.Value)) + Chr(177) +
 Cstr(Last(Fields!OverDueAmt2.Value)) + Chr(177) +
 Cstr(Last(Fields!OverDueAmt1.Value)) + Chr(177) +
 Cstr(Fields!CurrencyCode.Value) + Chr(177) +
-Cstr("") + Chr(177) +
+Cstr(Fields!HideFooterMessage.Value) + Chr(177) +
 Cstr("")
 , 1)</Hidden>
                                             </Visibility>
@@ -882,6 +882,7 @@ Cstr("")
                     </GroupExpressions>
                     <PageBreak>
                       <BreakLocation>Between</BreakLocation>
+                      <ResetPageNumber>true</ResetPageNumber>
                     </PageBreak>
                   </Group>
                   <DataElementOutput>Output</DataElementOutput>
@@ -926,7 +927,7 @@ Cstr("")
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
               <Top>0.5cm</Top>
-              <Left>2.1cm</Left>
+              <Left>1.9cm</Left>
               <Height>0.5cm</Height>
               <Width>6cm</Width>
               <Style>
@@ -956,7 +957,7 @@ Cstr("")
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
               <Top>1cm</Top>
-              <Left>2.1cm</Left>
+              <Left>1.9cm</Left>
               <Height>0.4cm</Height>
               <Width>6cm</Width>
               <ZIndex>1</ZIndex>
@@ -987,7 +988,7 @@ Cstr("")
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
               <Top>1.4cm</Top>
-              <Left>2.1cm</Left>
+              <Left>1.9cm</Left>
               <Height>0.4cm</Height>
               <Width>6cm</Width>
               <ZIndex>2</ZIndex>
@@ -1018,7 +1019,7 @@ Cstr("")
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
               <Top>1.8cm</Top>
-              <Left>2.1cm</Left>
+              <Left>1.9cm</Left>
               <Height>0.4cm</Height>
               <Width>6cm</Width>
               <ZIndex>3</ZIndex>
@@ -1049,7 +1050,7 @@ Cstr("")
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
               <Top>2.2cm</Top>
-              <Left>2.1cm</Left>
+              <Left>1.9cm</Left>
               <Height>0.4cm</Height>
               <Width>6cm</Width>
               <ZIndex>4</ZIndex>
@@ -1079,7 +1080,7 @@ Cstr("")
                 </Paragraph>
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
-              <Left>2.1cm</Left>
+              <Left>1.9cm</Left>
               <Height>0.5cm</Height>
               <Width>6cm</Width>
               <ZIndex>5</ZIndex>
@@ -1110,7 +1111,7 @@ Cstr("")
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
               <Top>2.6cm</Top>
-              <Left>2.1cm</Left>
+              <Left>1.9cm</Left>
               <Height>0.4cm</Height>
               <Width>6cm</Width>
               <ZIndex>6</ZIndex>
@@ -1178,7 +1179,7 @@ Cstr("")
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
               <Top>3cm</Top>
-              <Left>2.1cm</Left>
+              <Left>1.9cm</Left>
               <Height>0.4cm</Height>
               <Width>6cm</Width>
               <ZIndex>8</ZIndex>
@@ -2064,8 +2065,8 @@ Cstr("")
               <Value>=Convert.ToBase64String(Fields!CompanyInfoPicture.Value)</Value>
               <MIMEType>image/bmp</MIMEType>
               <Sizing>FitProportional</Sizing>
-              <Height>3cm</Height>
-              <Width>2.1cm</Width>
+              <Height>2.85cm</Height>
+              <Width>1.9cm</Width>
               <ZIndex>37</ZIndex>
               <Style>
                 <Border>
@@ -2078,9 +2079,9 @@ Cstr("")
               <Value>=Convert.ToBase64String(Fields!CompanyInfoPicture.Value)</Value>
               <MIMEType>image/bmp</MIMEType>
               <Sizing>FitProportional</Sizing>
-              <Left>11.9cm</Left>
-              <Height>3cm</Height>
-              <Width>2.1cm</Width>
+              <Left>12.0675cm</Left>
+              <Height>2.85cm</Height>
+              <Width>1.9cm</Width>
               <ZIndex>38</ZIndex>
               <Style>
                 <Border>
@@ -2109,7 +2110,7 @@ Cstr("")
                     <Paragraph>
                       <TextRuns>
                         <TextRun>
-                          <Value>請立即支付逾期款項</Value>
+                          <Value>=iif(Code.GetData(24,1)=true,"","請立即支付逾期款項")</Value>
                           <Style>
                             <FontSize>12pt</FontSize>
                             <FontWeight>Bold</FontWeight>
@@ -2139,8 +2140,7 @@ Cstr("")
                     <Paragraph>
                       <TextRuns>
                         <TextRun>
-                          <Value>PLS REMIT IMMEDIATELY FOR
-OVERDUE INVOICE(S)</Value>
+                          <Value>=iif(Code.GetData(24,1)=true,"","PLS REMIT IMMEDIATELY FOR" &amp; VbCrLf &amp; "OVERDUE INVOICE(S)")</Value>
                           <Style>
                             <FontSize>12pt</FontSize>
                             <FontWeight>Bold</FontWeight>
@@ -2661,6 +2661,9 @@ OVERDUE INVOICE(S)</Value>
               <KeepTogether>true</KeepTogether>
               <Height>3.82736cm</Height>
               <Width>19cm</Width>
+              <Visibility>
+                <Hidden>=IIF(Globals!PageNumber = Globals!TotalPages, False, True)</Hidden>
+              </Visibility>
               <Style>
                 <Border>
                   <Style>None</Style>
@@ -2857,6 +2860,9 @@ End Function
         </Field>
         <Field Name="EndDate">
           <DataField>EndDate</DataField>
+        </Field>
+        <Field Name="HideFooterMessage">
+          <DataField>HideFooterMessage</DataField>
         </Field>
         <Field Name="DocumentDate">
           <DataField>DocumentDate</DataField>
